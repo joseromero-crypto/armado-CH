@@ -44,7 +44,7 @@ works on the code.
 ```
 armado-CH/
 ├── index.html                  # the entire app — HTML + CSS + JS, one file, no build step
-├── sw.js                       # service worker, network-first shell cache (CACHE_NAME 'calii-armado-v2-3-p10')
+├── sw.js                       # service worker, network-first shell cache (CACHE_NAME 'calii-armado-v2-4-carnes')
 ├── netlify.toml                # cache headers + X-Frame-Options/nosniff
 ├── imagedb.json                # bundled copy of masterview/latest.json (~2.0 MB) — the FALLBACK, not the source (§9.10)
 ├── manual/manual-armado-ch.md  # staff manual; fetched at runtime by the in-app 📖 screen
@@ -52,6 +52,8 @@ armado-CH/
 ├── armadoCHhandoff.md          # this file
 ├── CLAUDE.md                   # short working rules for Claude Code sessions
 ├── armadoCH-v2*.md             # historical plans (shipped)
+├── armadoCH-carnes-plan.md     # carnes area + offline (phases 0–6 built 2026-11-12) — reasoning and test log
+├── sql/                        # SQL run by hand on prod (2026-11-12_carnes_area.sql = picks/partial_events area + client_ts)
 └── Claude outputs/             # untracked scratch (contains the separate sorting-hub plan)
 ```
 
@@ -102,11 +104,21 @@ upsert is treated as UPDATE and fails, so files rewritten in place use **delete-
 ```sql
 id bigserial pk, fecha date, hub text, ronda int default 1, sku_key text, producto text, unidad text,
 cantidad numeric, senal text /* null|'no_encontrado'|'fecha_corta' */, luz text, seg_busqueda int,
-armador text, order_date date /* bare date — v2.3 sends bareOrderDate(); `ronda` separates R1/R2 */, ts timestamptz default now()
+armador text, order_date date /* bare date — v2.3 sends bareOrderDate(); `ronda` separates R1/R2 */, ts timestamptz default now(),
+area text not null default 'abarrotes' /* 2026-11-12, carnes plan */, client_ts timestamptz /* confirm time on the phone; null before 2026-11-12 */
 ```
+**2026-11-12 (`sql/2026-11-12_carnes_area.sql`, applied as migration `carnes_area`):** `picks.area`, `picks.client_ts`,
+`partial_events.area` added (add-only; every existing row is `abarrotes`). `picks_por_pedido` now groups by `area` too (new
+last column) and its `primero`/`ultimo` use `coalesce(client_ts, ts)`. No check constraint on `area` on purpose: a
+rejected pick is dropped by `recordPick`.
+**The app (carnes phase 1):** `recordPick` sends `area` + `client_ts` (= `serverNow()` at confirm), `recordPartialEvent` sends
+`area`, both from `hubArea(hub)`. Queries by `hub` are already split by area (the hub name carries it, §4). Only the
+**cross-hub** reads filter on `area`: the semáforo (`loadPicks`/`pollPicks`, the assembler's own area) and the coordinator's
+faltantes/desmentido and last-20 `partial_events` (`area=eq.abarrotes` until the phase 2 area switch).
 `partial_events` — one row per partial save / clear / restore (`recordPartialEvent`).
-Columns: `hub, order_date, ronda, action ('saved'|'cleared'|'restored'), reason, armador, done, total, device_id, ts`.
-`reason` ∈ `discard_button · report_uploaded · outbox_report · coordinator_upload · rebuild_from_picks` (null on saves).
+Columns: `hub, order_date, ronda, action ('saved'|'cleared'|'restored'), reason, armador, done, total, device_id, ts, area` (`area` 2026-11-12).
+`reason` ∈ `discard_button · report_uploaded · outbox_report · coordinator_upload · rebuild_from_picks` (null on saves,
+except `merged` on a `saved` row that only carries other phones' work — Pasillos, §9.13).
 
 Neither table is ever deleted from by the app. `picks` is load-bearing for the semáforo, the faltantes
 views **and recovery** — never rename or drop `hub, order_date, ronda, sku_key, cantidad, senal, armador, ts`.
@@ -149,6 +161,14 @@ Every path the app reads or writes, who writes it, and how it dies.
 `{slug}` = `HUB_SLUG[hub]` (`mh-contry`, `mh-cumbres`, `mh-guadalupe`, `mh-san-nicolas`, `mh-avicola`,
 `mh-condesa`, `mh-zapopan`).
 
+**Areas (carnes, 2026-11-12).** Carnes is the same hub with `CARNES_SUFFIX` on its name: `'MH Contry · Carnes'`, slug
+`mh-contry-carnes`. So every path above, every localStorage key (`calii_partial_MH_Contry_Carnes__…`,
+`calii_order_cache_mh-contry-carnes`), every `hub=eq.` query, `picks.hub`, the report's `Hub` column and the list header split
+by area with no other code. Helpers: `hubArea(hub)`, `baseHub(hub)`, `areaHub(hub, area)`. `HUBS` = the 7 base (abarrotes) hubs;
+`ALL_HUBS` = all 14 (local sweeps iterate it). `S.area` (default `abarrotes`) is applied in `pickHub`. The inventory baseline
+is per area: `invDiaPath(day, area)` → `inventario_dia/{date}.json` or `inventario_dia/carnes/{date}.json`. Abarrotes names,
+slugs, keys and reports are unchanged. The coordinator iterates `coordHubs()` = the 7 hubs in the selected area (§7.5).
+
 > **Report filenames (v2.3):** `{orderDate}_{finishDate}_{HH-MM}_{Armadores}` — the first 10 chars are always the
 > order date, which is what every grouping uses. **Pre-v2.3 names** are `{finishDate}_{HH-MM}_…` (one date): for
 > those the first 10 chars are the finish date, so a legacy multi-day report still groups under the wrong day.
@@ -175,8 +195,14 @@ All access is wrapped in try/catch. Writes that matter go through `trySetLocalSt
 | `calii_registro_ticks_{reportPath}` | ticked rows in the registration copilot | forever |
 | `calii_sum_sort` | summary-screen sort preference | forever |
 | `calii_coord_page` | last coordinator page (v2.3) | forever |
+| `calii_area` | assembler's area, `abarrotes`/`carnes` (carnes phase 3) | forever |
+| `calii_coord_area` | coordinator's area switch (carnes phase 2) | forever |
+| `calii_prepared_{slug}` | carnes only: `{orderDate, at}` of the last time the server answered this order's progress check (§8.2, carnes phase 4) | overwritten per check; honoured 12 h (`PREP_MAX_MS`) |
+| `calii_assemblers` | last `assemblers.json` this phone read, used only when the read fails on a network error | overwritten per read/save |
+| `calii_skew` | last measured clock skew `{ms, at}`, used at boot until the server answers (§9.1) | 30 days |
 | `calii_partial_pending_sync` | newest partial save that didn't reach the server `{payload, since}` (v2.3/D5) | until it lands, is superseded, or is >3 days old |
 | `calii_local_sweep` | day the old-local-copies sweep last ran (v2.3/D6) | overwritten daily |
+| `calii_aisles_{slug}__{orderDate}` | this phone's chosen aisles for that order, e.g. `["A","B"]` (Pasillos, §9.13); absent = whole order | forever (tiny) |
 | `calii_coord_maint` | day the coordinator maintenance (sweep + respaldo pruning) last ran on this device | overwritten daily |
 
 ---
@@ -198,7 +224,7 @@ Vida anaquel usuarios (min. días) · Vida anaquel usuarios (min. fecha) · Sali
 `hub, assembler, assemblers[], items[], results[], imgDb, activeIdx, orderDate, segments[], ronda,
 baseDate, _r1Armado, _recuperado, _orderLoaded, _orderStale, _partialCheck ('pending'|'none'|'found'|'error'),
 _picks, _picksMaxTs, _picksDay, _lights, _contradicted, _pollTimer, _picksReachable, _invDia, _invDiaDay,
-_localBackupFailed`.
+_localBackupFailed, aisles, _splitTimer`. `S.aisles` = this phone's aisle letters, or null for the whole order (§9.13).
 
 `S.orderDate` is the **order file's name without `.csv`**: `2026-10-20` for round 1, `2026-10-20-r2` for a
 complemento. It is the partial's identity and is stamped on every pick as `order_date`.
@@ -220,7 +246,12 @@ Per-item `assembler` = whoever resolved that row, so multi-person orders attribu
   `nobc · wrongsys` (no longer produced; kept so old partials/reports render).
   `SKIP_STATUSES = [skipped, shortdate]`; `QTY_ISSUE_STATUSES = [partial, sobrante, nobc, wrongsys]`.
 - **Estado is purely the quantity outcome.** `confirmItem`: `picked===0` → skipped; `|picked−req| ≤ tol`
-  → completed; `> req` → sobrante; else partial. `tol` = 0.05 Kg / 0.5 Pz. `req` = `Math.ceil` for Pz.
+  → completed; `> req` → sobrante; else partial. `tol` = `qtyTol(unit, req)`: Kg `max(10 % × req, 0.10 kg)`
+  (`KG_TOL_PCT`, `KG_TOL_MIN`; meat comes in fixed packs — carnes plan §2.3), Pz 0.5. `req` = `Math.ceil` for Pz.
+  Recovery from picks uses the same rule. (Before 2026-11-12 Kg was ±0.05 kg.)
+- **Units go through `normUnit` / `itemUnit`.** The order export writes `Kg`, `kg`, `Pz` and `PZ`; anything that
+  decides Kg vs Pz (display, stepper, tolerance, report `Unidad`, semáforo buckets, cierre, Verificar, registro) reads
+  the normalized value. Comparing `item['Kg/Pz']==='Kg'` directly treats `kg` rows as pieces (ceil'd request).
 - `BC_STATUS` — `pending · scanned · unavail · wrongsys · nosys`. The barcode axis lives only here and in
   the report's `Verificación código` column. A bad barcode shows a small `⚠` next to the row icon; it
   never changes Estado.
@@ -250,7 +281,10 @@ keeps the class names the JS uses and only reads `--c-*` tokens. Reference imple
 Coordinador (PIN) · Armar pedido · 📖 Manual · `⏳ N pendiente(s) de enviar` outbox pill (tap = flush).
 
 ### 7.2 Setup (assembler)
-1. Tap a hub → `pickHub` resets per-hub state → `fetchOrderForHub` (§8.1).
+0. **Área** `Abarrotes · Carnes` (`#area-seg`, `setAssemblerArea`, carnes phase 3) above the hubs. `S.area` is remembered in
+   `calii_area`. Changing it drops the selected hub, status, partial card and name (the other area is a different order), and
+   reloads 📋 Pedidos armados if open. Status texts start with `Carnes · ` for carnes (`areaPrefix`).
+1. Tap a hub → `pickHub` resets per-hub state → `S.hub=areaHub(name, S.area)` → `fetchOrderForHub` (§8.1).
 2. Status strip: `✓ Cargado el {date} — N productos`, `🔄 Complemento del {date}`, amber
    `⚠ Tu solicitud es del dd/mm (N días) — NO es de hoy` (tap re-opens the stale modal), or
    `⚠ Sin conexión — usando el pedido guardado`.
@@ -269,15 +303,23 @@ Coordinador (PIN) · Armar pedido · 📖 Manual · `⏳ N pendiente(s) de envia
      (`reportsForOrder`) and nothing in the partial was confirmed after it. No "Continuar" is offered, and the
      leftover is archived + deleted (`leftover_after_report`). This is what stops finished orders being resumed.
    - nothing.
+4b. **Zapopan / Condesa only (`isSplitHub`, both areas):** `¿Qué vas a armar?` — `Todo el pedido · Por pasillos` + one chip
+   per aisle letter with its pending count (from the resume card's partial, else the order). `Por pasillos` with no chip
+   picked keeps Iniciar / Continuar blocked (`aisleBlocked`). §9.13.
 5. **Iniciar armado** is enabled only when: hub + order loaded, a name is picked (if any are configured),
    the stale modal was acknowledged (`_staleAck`), and `_partialCheck` is `'none'` with no pending
    partial. While checking it reads `Verificando progreso…`. On `'error'`: `⚠ No pude verificar… ·
    Reintentar`, and after one failed retry `Empezar de cero de todos modos` (danger modal).
 6. Clock warning (red) if the device clock is off by more than 5 min from the server.
+7. **Carnes: `#offline-ready` line** under the status (`renderOfflineReady`): `Listo para armar sin señal · fotos N de M` after an
+   online check (preparation is automatic: opening the hub with signal is the preparation); `Sin señal · preparado a las HH:MM`
+   offline; `Sin señal y este teléfono no se preparó…` when the check failed. Photos are pre-loaded with `new Image()`
+   (`preloadOrderPhotos`, §9.11).
 7. **📋 Pedidos armados** — finished reports for orders still in the bucket; opens the summary read-only.
 
 ### 7.3 List (assembling)
-- Header row 1: `←` (`cancelOrBack`) · hub · ❓ legend · 💾 save & exit · `🔁 N` chip. Under the header: the
+- Header row 1: `←` (`cancelOrBack`) · hub (`baseHub`) · `Carnes` tag (`#list-area`, carnes only — its own element so a long hub
+  name truncates before it does) · ❓ legend · 💾 save & exit · `🔁 N` chip. Under the header: the
   `☁ Sin sincronizar` chip (v2.3/D5) and the `⚠ Sin respaldo local` chip when they apply.
   Row 2: `N/N` (tap = refresh semáforo) · Finalizar pedido. Then `Todos · Pendientes` filter, progress bar.
   `--list-header-h` keeps the panel's sticky title and row scroll offset aligned with this header.
@@ -288,7 +330,15 @@ Coordinador (PIN) · Armar pedido · 📖 Manual · `⏳ N pendiente(s) de envia
   🔁 note naming the finder, image, tags, requested qty, barcode section, semáforo block, min-expiry
   banner, qty input with ± steppers, `⚑ Faltante` / `Confirmar ✓`.
 - `⚑ Faltante` → `📭 No se encontró` (skipped) / `📅 Fecha no cumple` (shortdate) / `←`. Two taps, always.
-- After confirm/faltante the next **pending** item further down auto-opens (`advanceToNextPending`).
+- After confirm/faltante the next **pending** item further down auto-opens (`advanceToNextPending`; within this phone's
+  aisles).
+- **Siguiente ›** (2026-11-12) in list-header row 2 next to Finalizar (`#next-hdr-btn`, `goNextItem` / `nextPendingIdx`;
+  `updateNextHdrBtn` shows it only while a product is open, from `openDetail` / `collapseDetail` / `updateListProgress`): opens the next pending
+  item in list order (🔁 section last), wrapping to the top. **Navigation only** — the open item stays as it was, nothing
+  is saved or recorded, so it is not a skip (rule 3). Hidden when no other item is pending.
+- Zapopan/Condesa: a chip in row 1 after the hub name (`Pasillos A, B` / `Todo el pedido`, `openAislePicker`) changes the aisles mid-assembly;
+  `N/N` and the Pendientes filter count only this phone's aisles. Rows outside them get `aisle-out` (hidden, still in
+  `S.items`); `rowCls(i)` builds the row class — `updateListRow` overwrites `className`, so keep using it.
 - Every confirm/faltante: `savePartialProgress()` + `recordPick()` + `pollPicks()`.
 - `←` with nothing resolved → `newOrder()` (keeps any existing partial). With work → save & exit modal.
 
@@ -309,6 +359,19 @@ Reached from **Finalizar pedido** (`showSummary`, mode `'live'`) or from 📋 Pe
 **Pages under a sticky top menu (v2.3 Phase 2)** — one `<section class="coord-page">` visible at a time inside
 `screen-coordinator`. Header: `←` · ↺ reload (only), then the menu (scrolls sideways on a phone).
 
+**Area switch (carnes phase 2, 2026-11-12).** `Abarrotes · Carnes` under the menu (`#coord-area-seg`, hidden on Armadores and
+Imágenes). `_coordArea` is remembered per device in `calii_coord_area`; `setCoordArea` clears the drawn pages and calls
+`loadCoordinatorScreen()`. Every page loop runs over `coordHubs()` (never `HUBS`), so one view = one area: Pedidos cards and
+the morning banner, Armados (+ Historial hub filter), Verificar, Faltantes (`invDiaPath`, `area=eq.{area}` on picks and the
+last-20 `partial_events`, `faltantes_carnes_{date}.csv`), Métricas (carnes sidecars; **Errores de recepción only for
+abarrotes**, the metrics cache prunes only the shown area), Cierre (`inventario_cierre/carnes/` for carnes), Revisar/complemento.
+Carnes cards are named `MH Contry · Carnes` and their upload button reads `Subir CSV carnes`. Download names use `fileHub()`
+(`…_carnes`; abarrotes names unchanged).
+**Wrong-file check (`csvTempArea`):** before anything is written, the order's `Temp` column decides what the file looks like:
+`Ambiente`/≥15 → abarrotes, ≤8 → carnes, 80 % of rows with a Temp must agree (≥5 rows), else no opinion. A mismatch with the card's
+area → modal "Este archivo parece de …", `Subir de todos modos` (`processHubUpload(…, {areaOk:true})`) or cancel. Real files:
+abarrotes `Ambiente`/24, frescos `1`, congelados `-18`.
+
 - `showCoordPage(name)` shows one page, saves it to `calii_coord_page`, and loads that page's data.
 - `loadCoordinatorScreen()` = drop cached data + flush the outbox + reload the **current** page. Called by ↺, PIN
   entry, the Métricas/Registro `←`, and after every upload/delete — so those keep the page you were on.
@@ -320,7 +383,7 @@ Reached from **Finalizar pedido** (`showSummary`, mode `'live'`) or from 📋 Pe
   statuses 1.4 s cold / 1.0 s warm.
 - A failed load shows `⚠ No se pudo cargar … Reintentar` (`coordLoadFailed`) — per page, or per hub card.
 - `runCoordMaintenance` (leftover sweep + respaldo pruning, §8.2) runs **once a day per device**
-  (`calii_coord_maint`), hub by hub, after stage 2 — never during the page load. Skipped when localStorage is
+  (`calii_coord_maint`, `calii_coord_maint_carnes` for the carnes view), hub by hub, after stage 2 — never during the page load. Skipped when localStorage is
   unavailable (e.g. a `file://` tab).
 
 | Menu | Page id | Content | Loader |
@@ -390,10 +453,16 @@ any day can resume it.
   (`reportsForOrder`). No report, or reports unreadable → kept.
 - Each save writes a `partial_events` row (`saved`).
 
-**Load** (`loadPartialProgress`): reads local **and** remote, returns the newer by `savedAt`, and writes a
+**Load** (`loadPartialProgress` → `loadNewestPartial`; Zapopan/Condesa then merge every phone's copy into it, §9.13): reads local **and** remote, returns the newer by `savedAt`, and writes a
 newer remote back to local. It runs when the hub is tapped; `↩ Continuar pedido` re-checks the remote copy (§7.2). Remote read = newest versioned file that parses, falling back to older versions,
 then the legacy flat file. Returns `found | none | error`; `error` (couldn't confirm either way) keeps
 Iniciar armado blocked.
+**Offline pass (carnes only, phase 4, 2026-11-12):** every time the remote read succeeds for a carnes hub, `markPrepared` stamps
+`calii_prepared_{slug}`. Later, with **no signal** (`isNetErr`), **no local copy**, and a stamp for the same `orderDate` under 12 h
+old (`preparedFor`), `loadNewestPartial` returns `none` + `offlinePreparedAt` instead of `error`, so Iniciar armado works in the
+cold room. Unprepared or stale → `error` as before. A local copy → `found` as before. Abarrotes never gets the pass.
+Another phone that starts the same order after the stamp isn't seen until signal returns; then the per-item merge (§9.13,
+`mergesCopies` covers carnes) combines both.
 
 **What deletes a partial** — `async clearPartialSave(hub, orderDate, reason, done, total, {payload})` (v2.3):
 1. finds the newest copy (local vs remote by `savedAt`, or `opts.payload`);
@@ -412,7 +481,7 @@ Exactly these callers:
 | Coordinator screen sweep (`sweepLeftoverPartials`) | `leftover_after_report` | `terminado` | stays |
 | Coordinator `Cerrar como terminado` (report uploaded first) | `cerrado_coordinador` | `cerrado_por_coordinador` | partial stays |
 
-Nothing else deletes a partial. `newOrder()` no longer clears anything (v2.3 removed its silent re-clear, which
+Nothing else deletes a partial. (Pasillos merges never delete anything: they add other phones' resolved rows — §9.13.) `newOrder()` no longer clears anything (v2.3 removed its silent re-clear, which
 could delete without a respaldo); `←`, `saveAndExit`, `startAssembly` keep it.
 
 **Leftover sweep** (once per hub per session, on opening the coordinator): a partial whose order already has a
@@ -494,8 +563,9 @@ ignored). Used by SUBIR (upload stop), CERRAR, and BORRAR (v2.3/E):
 ### 8.3 Recovery from picks (🛟)
 `rebuildPartialFromPicks(hub, orderDate, ronda)`:
 1. Re-reads `orders/{slug}/{orderDate}.csv` with the same filters as the assembler (needs the order file).
-2. `picks` where `hub, order_date, ronda` match, `ts` asc. Keyed on `order_date`, never `fecha`, because a
-   multi-day assembly spans several `fecha` values.
+2. `picks` where `hub, order_date, ronda` match, ordered by `client_ts` when present, else `ts` (a pick queued offline
+   arrives late; stable sort, 2026-11-12). Keyed on `order_date`, never `fecha`, because a multi-day assembly spans
+   several `fecha` values.
 3. Dedup by `sku_key`, last pick wins. Status derived with `confirmItem`'s rule.
 4. `bcStatus` = scanned for positive picks, `confirmedAt` = pick ts, `handleSec` = `seg_busqueda`.
    Opens/touches/bc attempts are not recoverable. One synthetic segment first → last pick.
@@ -537,6 +607,8 @@ report (uploaded or queued), and — independently — one `picks` row per resol
   boot and on return to foreground; v2.3 — taken from a `HEAD` on `picks`, because `HEAD /rest/v1/` now returns
   401 with no readable `Date`, which had silently switched the correction off) and `TZ='America/Monterrey'` formatters (`localDateStr`, `localHM`,
   `todayStr`). Fallback: fixed UTC-6. Reason: phones shipped set to UTC+8 were stamping the wrong day.
+- Each successful sync stores the skew in `calii_skew`; boot reuses it (≤30 days) until the server answers, so a phone restarted
+  with no signal (cold room) still stamps server time (carnes phase 4).
 - Never use `new Date()` / `toISOString().slice(0,10)` / `toTimeString()` for a stamped date.
 
 ### 9.2 Barcodes
@@ -684,11 +756,49 @@ hub's card** (same table as the order CSV with `Salida (kg/pz)` filled; it has n
   "⛔ Archivo equivocado … solo 33 de 511 coinciden. Parece ser el archivo de MH Contry (pedido del 19/10)", nothing
   saved, "Subir otro archivo" re-opens the Cumbres picker. A non-Retool CSV → same warning.
 
+### 9.13 Pasillos — Zapopan & Condesa split by aisle (2026-11-12)
+Several assemblers work **the same order at the same time**, each on their own phone and aisles. `SPLIT_HUBS` (base names,
+so carnes too).
+**Two gates (carnes phase 5, 2026-11-12):** `isSplitHub(hub)` = the aisle picker / chip / aisle-filtered progress (Zapopan, Condesa,
+both areas). `mergesCopies(hub)` = `isSplitHub` **or any carnes hub** = the merge: `loadPartialProgress`, `resumePartialSave`,
+`syncSplitProgress` (+ its 20 s timer and the call after Iniciar) and `requestFinish`. So every carnes order merges every phone's
+copy per product, with no picker (`S.aisles` null → "other aisles" is always empty and Finalizar behaves as before, except the
+`Revisando el avance de los otros teléfonos…` toast and, offline, `Sin conexión — no pude ver…`). Reason: two phones working one
+carnes order with no signal would otherwise lose one phone's work to newest-copy-wins when they sync. Aisle = letter of `Posición armado` (`itemAisle`, via `parsePos`); no position → `—` "Sin posición".
+- **Only the view is split.** `S.items`/`S.results`, the partial and the report stay the whole order: **one report per
+  order**, R1 columns and filename unchanged (the filename lists every armador, e.g. `…_Ana_Beto.csv`).
+- **Merge** (`mergeResultsInto`): per product, keyed `skuKeyOf|Posición|occurrence` (`itemKeys`). Resolved beats pending;
+  both resolved → later `confirmedAt` wins; never un-resolves. The product open on screen is never swapped (next sync takes
+  it). `mergeSegments` adds the other phones' segments (this phone's open segment stays last — `closeOpenSegment` closes
+  the last one), so minutes = person-minutes and overlap; `MULTI_ARMADOR` is set.
+- **Sources:** `deviceCopies` = newest version file per device in `partials/{slug}/` (device from the filename; version
+  files never change, so they're cached in `_devCopyCache`). Pruning already keeps each device's newest (§8.2).
+- **When:** `syncSplitProgress` every `SPLIT_SYNC_MS` (20 s) while the list is visible (timer lives with the picks poll),
+  once after Iniciar, and on Finalizar. A merge that changed something re-saves at once (`savePartialProgress('merged')`), so
+  this phone's newest copy holds everyone's work. Setup and Continuar use `mergeCopiesIntoPartial` (local + every device).
+- **Finalizar** (`requestFinish`): merges first; pending items in **other** aisles → modal `Faltan N productos de otros
+  pasillos` listing them: `Guardar y salir` (default) or `Ver resumen de todas formas` (sends with `Pendiente`, as today).
+  Offline: it says it couldn't see the other phones.
+- After the report, `clearPartialSave` removes every device's versions (archive-first). A phone still working after that
+  re-creates versions → the coordinator shows `🟡 Continuado después del reporte` (existing).
+- Coordinator status (§8.2b) still reads the newest version only; with the 20 s merge it's close to the total, not exact.
+- Tested 2026-11-12 on localhost, all Supabase stubbed (in-memory bucket, Contry 19/10 fixture as Zapopan): two phones,
+  A–B on one and the rest on a crafted second-device copy; merge rules, resume card counts (30/152), Finalizar modal, one
+  152-row report with per-row armador, respaldo + every version cleared. Contry unchanged (no picker, no timer).
+
 ### 9.11 Offline & service worker
 `sw.js` is **network-first** for same-origin + cdnjs (online always gets the latest deploy; offline falls
 back to cache). Precaches the shell, `imagedb.json`, the manual and PapaParse. Never intercepts `supabase.co`.
 On activate it deletes every old cache except `calii-masterview` (§9.10).
 `skipWaiting` + `clients.claim`. **Bump `CACHE_NAME` on every deploy that changes `index.html`.**
+**Offline product photos (carnes phase 4):** the photo host (S3) sends **no CORS headers**, so photos can only be stored as
+opaque responses, which Chrome counts as several MB each against the origin quota: 140+ of them could get the whole origin
+(localStorage partials included) evicted. So they are **not** put in Cache Storage. `preloadOrderPhotos` loads each order's photos
+while online, and offline they come from the browser's HTTP cache (`Last-Modified` 2024 → heuristic freshness of weeks; the SW's
+`fetch()` uses that cache). Not proven with a real network cut: the browser pane can't go offline (2026-11-12). A photo that isn't
+cached shows the placeholder, as before.
+**Sync chip in carnes:** for the first 2 h without signal (`SYNC_CALM_MS`) it's calm (`is-calm`): `Sin señal desde HH:MM · N de M
+guardados en este teléfono`; after that, the usual ink warning.
 `beforeunload` warns when an order is open and you're not on the summary.
 
 ---
@@ -797,8 +907,9 @@ Found while reading the code on 2026-10-20. None fixed yet.
     was at 82/191, and tapped Continuar at 11:34 — after Daniel had reached 113/191 on his phone. `resumePartialSave`
     used the 2-hour-old copy, so its saves (82/191) became the newest versions and the coordinator showed 82; Daniel's
     113 copy (`2026-10-21__1792599437043_36.json`) was 3 saves from being pruned. **Fixed (v2.3):** Continuar re-checks
-    the server (§7.2) and pruning keeps each device's newest copy (§8.2). Not fixed: two phones genuinely working at
+    the server (§7.2) and pruning keeps each device's newest copy (§8.2). Not fixed for most hubs: two phones genuinely working at
     the same time still each continue their own copy — newest-by-`savedAt` wins on the next load, no per-item merge.
+    **Zapopan/Condesa and every carnes hub have the per-item merge (Pasillos §9.13, `mergesCopies`).**
 11e. Re-upload overwrite (item 11) is still unverified: no order file shows `updated_at > created_at`, so no
     same-day overwrite has ever succeeded — or none was tried.
 

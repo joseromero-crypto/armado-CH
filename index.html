@@ -341,6 +341,8 @@
     .list-header{background:var(--c-white);position:sticky;top:0;z-index:20}
     .list-header-row{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-3) 2px}
     .list-header-row.row2{padding:2px var(--s-4) var(--s-2);justify-content:space-between}
+    .area-tag{flex:none;padding:3px 10px;border-radius:var(--r-pill);background:var(--c-surface);color:var(--c-ink);font-size:var(--fs-sm);font-weight:700}
+    .area-seg{margin:0 0 var(--s-2)}
     .list-hub{font-weight:800;font-size:20px;letter-spacing:-.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .list-prog-label{font-size:26px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
     .finish-hdr-btn{min-height:44px;padding:0 var(--s-4);border-radius:var(--r-pill);border:none;background:var(--c-ink);color:var(--c-white);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -353,6 +355,21 @@
     .list-body{flex:1;padding:var(--s-3) var(--s-3) 80px}
     .list-body.filter-pending .item-row:not(.status-pending){display:none}
     .list-body.filter-pending #revisar-section .item-row{display:flex}
+    /* Pasillos (Zapopan/Condesa) — rows outside this phone's aisles stay in S.items but aren't shown */
+    .list-body .item-row.aisle-out,.list-body .item-row.aisle-out+.item-expand-panel{display:none!important}
+    .aisle-hdr-chip{flex:none;height:32px;padding:0 12px;border:none;border-radius:var(--r-pill);background:var(--c-surface);color:var(--c-ink);font-size:var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+    .aisle-chips{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-2)}
+    .aisle-chip{min-width:58px;height:48px;padding:0 12px;border:1.5px solid transparent;border-radius:var(--r-sm);background:var(--c-surface);color:var(--c-ink);font-size:17px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .aisle-chip small{font-size:12px;font-weight:600;color:var(--c-muted)}
+    .aisle-chip.is-active{background:var(--c-ink);color:var(--c-white)}
+    .aisle-chip.is-active small{color:inherit;opacity:.8}
+    .aisle-chip.is-done{background:var(--c-white);border-color:var(--c-line)}
+    .aisle-chip.is-done.is-active{background:var(--c-ink)}
+    .aisle-note{font-size:var(--fs-sm);color:var(--c-muted);margin-top:var(--s-2)}
+    .hdr-actions{display:flex;align-items:center;gap:var(--s-2);margin-left:auto}
+    @media (max-width:359px){ .hdr-actions .d-next-btn{padding:0 2px 0 10px} .hdr-actions .finish-hdr-btn{padding:0 12px} }
+    .d-next-btn{flex-shrink:0;align-self:center;height:44px;padding:0 6px 0 12px;border:1.5px solid var(--c-line);border-radius:var(--r-pill);background:var(--c-white);color:var(--c-ink);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:0}
+    .d-next-btn .ic{width:18px;height:18px}
     .pending-empty{flex-direction:column;align-items:center;gap:var(--s-3);padding:48px var(--s-5);border-radius:var(--r-xl);background:var(--c-surface);color:var(--c-muted);font-size:15px;font-weight:600;text-align:center}
     .pending-empty-btn{min-height:44px;padding:0 var(--s-5);border-radius:var(--r-pill);border:none;background:var(--c-teal-light);color:var(--c-teal-dark);font-size:14px;font-weight:700;cursor:pointer}
     .item-row{display:flex;align-items:center;min-height:76px;background:var(--c-surface);border-radius:18px;margin-bottom:6px;overflow:hidden;cursor:pointer;scroll-margin-top:calc(var(--list-header-h) + 6px)}
@@ -463,6 +480,7 @@
     .outbox-pill.ok{background:var(--c-teal-light);color:var(--c-teal-dark)}
     .btn-retry{min-height:44px;margin-left:var(--s-2);padding:0 var(--s-3);border-radius:var(--r-pill);border:1.5px solid var(--c-line);background:var(--c-white);color:var(--c-ink);font-size:12px;font-weight:700;cursor:pointer}
     .local-backup-chip{background:var(--c-white);color:var(--c-danger);font-size:12px;font-weight:600;text-align:center;padding:4px var(--s-3);margin:0 var(--s-4) 6px}
+    .local-backup-chip.is-calm{background:var(--c-surface);color:var(--c-ink);border-radius:var(--r-pill)}
     .local-backup-chip.is-ink{background:var(--c-ink);color:var(--c-white);border-radius:var(--r-pill)}
 
     /* MODAL — stays centered on phones: a bottom sheet would sit under the keyboard on the PIN and typed confirms */
@@ -728,6 +746,10 @@
       <button data-p="armadores" onclick="showCoordPage('armadores')">Armadores</button>
       <button data-p="imagenes" onclick="showCoordPage('imagenes')">Imágenes</button>
     </nav>
+    <div class="list-filter-seg" id="coord-area-seg" style="margin-top:0">
+      <button data-a="abarrotes" onclick="setCoordArea('abarrotes')">Abarrotes</button>
+      <button data-a="carnes" onclick="setCoordArea('carnes')">Carnes</button>
+    </div>
   </div>
   <div class="coord-body">
     <section class="coord-page" id="coord-page-pedidos">
@@ -859,6 +881,11 @@
     </header>
     <div id="clock-warning" style="display:none;margin-bottom:16px"></div>
     <div class="field-group">
+      <label class="field-lbl">Área</label>
+      <div class="list-filter-seg area-seg" id="area-seg">
+        <button data-a="abarrotes" onclick="setAssemblerArea('abarrotes')">Abarrotes</button>
+        <button data-a="carnes" onclick="setAssemblerArea('carnes')">Carnes</button>
+      </div>
       <label class="field-lbl">Selecciona tu hub</label>
       <div class="hub-grid" id="hub-grid">
         <button class="hub-btn" onclick="pickHub(this,'MH Contry')">MH Contry</button>
@@ -870,6 +897,7 @@
         <button class="hub-btn" onclick="pickHub(this,'MH Zapopan')" style="grid-column:span 2">MH Zapopan</button>
       </div>
       <div class="fetch-status hidden" id="fetch-status"></div>
+      <div class="db-status" id="offline-ready" style="display:none"></div>
     </div>
     <div id="partial-save-notice" style="display:none;margin-bottom:16px"></div>
     <div class="field-group" id="assembler-group" style="display:none">
@@ -877,6 +905,15 @@
       <select class="assembler-select" id="assembler-select" onchange="pickAssembler(this.value)">
         <option value="">— Selecciona armador —</option>
       </select>
+    </div>
+    <div class="field-group" id="aisle-group" style="display:none">
+      <label class="field-lbl">¿Qué vas a armar?</label>
+      <div class="list-filter-seg area-seg" id="aisle-mode-seg">
+        <button data-m="all" onclick="setAisleMode('all')">Todo el pedido</button>
+        <button data-m="some" onclick="setAisleMode('some')">Por pasillos</button>
+      </div>
+      <div id="aisle-chips" class="aisle-chips"></div>
+      <div id="aisle-note" class="aisle-note"></div>
     </div>
     <div class="field-group">
       <button class="pa-toggle" id="pa-toggle" onclick="togglePedidosArmados()">Pedidos armados<svg class="ic c-chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -899,14 +936,15 @@
   <div class="list-header">
     <div class="list-header-row">
       <button class="back-text-btn" onclick="cancelOrBack()" title="Salir" aria-label="Salir"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
-      <span class="list-hub" id="list-hub">—</span>
+      <span class="list-hub" id="list-hub">—</span><span class="area-tag" id="list-area" style="display:none">Carnes</span>
+      <button class="aisle-hdr-chip" id="aisle-hdr-chip" onclick="openAislePicker()" style="display:none"></button>
       <button class="back-text-btn" onclick="showLegend()" title="Leyenda" aria-label="Leyenda"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button>
       <button class="back-text-btn" onclick="requestSaveAndExit()" title="Guardar y salir" aria-label="Guardar y salir"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg></button>
       <button class="revisar-hdr-chip" id="revisar-hdr-chip" onclick="scrollToRevisar()" style="display:none" title="Faltantes que otro armador sí encontró">0</button>
     </div>
     <div class="list-header-row row2">
       <span class="list-prog-label" id="list-prog-label" onclick="refreshSemaforo()" style="cursor:pointer" title="Actualizar inventario">0/0</span>
-      <button class="finish-hdr-btn" onclick="requestFinish()">Finalizar pedido</button>
+      <div class="hdr-actions"><button class="d-next-btn" id="next-hdr-btn" onclick="goNextItem()" aria-label="Siguiente producto" style="display:none">Siguiente<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button><button class="finish-hdr-btn" onclick="requestFinish()">Finalizar pedido</button></div>
     </div>
     <div id="sync-chip" class="local-backup-chip is-ink" style="display:none"></div>
     <div id="local-backup-chip" class="local-backup-chip" style="display:none">Sin respaldo local en este dispositivo — el progreso se guarda sólo en la nube</div>
@@ -1026,10 +1064,20 @@ const HUB_SLUG = {
   'MH Condesa':'mh-condesa','MH Zapopan':'mh-zapopan'
 };
 const HUBS = Object.keys(HUB_SLUG);
+// Carnes plan §2.1 — carnes is its own hub name ('MH Contry · Carnes', slug mh-contry-carnes), so every bucket path,
+// local key and hub-filtered query splits by area with no other change. Abarrotes names and slugs are untouched (rule 5).
+// HUBS stays the 7 base hubs; ALL_HUBS adds the carnes ones. Only cross-hub picks/events queries filter on `area`.
+const AREAS=['abarrotes','carnes'], AREA_LABEL={abarrotes:'Abarrotes', carnes:'Carnes'}, CARNES_SUFFIX=' · Carnes';
+HUBS.forEach(h=>{ HUB_SLUG[h+CARNES_SUFFIX]=HUB_SLUG[h]+'-carnes'; });
+const ALL_HUBS=Object.keys(HUB_SLUG);
+function hubArea(hub){ return String(hub||'').endsWith(CARNES_SUFFIX)?'carnes':'abarrotes'; }
+function baseHub(hub){ const h=String(hub||''); return h.endsWith(CARNES_SUFFIX)?h.slice(0,-CARNES_SUFFIX.length):h; }
+function areaHub(hub, area){ return area==='carnes'?baseHub(hub)+CARNES_SUFFIX:baseHub(hub); }
+function invDiaPath(day, area){ return area==='carnes'?`inventario_dia/carnes/${day}.json`:`inventario_dia/${day}.json`; }
 
 // Every hub is assembled from CH Guadalupe, so all seven contend for the same shelf (§3.4).
 // One line, one CH — if a second CH ever opens, only this map changes.
-const HUB_CH = {}; HUBS.forEach(h => HUB_CH[h] = 'CH-GDLP');
+const HUB_CH = {}; ALL_HUBS.forEach(h => HUB_CH[h] = 'CH-GDLP');
 
 /* ── FECHA Y HORA — ancladas a Monterrey, nunca a la configuración del teléfono ────────
    Varios teléfonos venían de fábrica en UTC+8 (Asia/Shanghai) porque nunca se activó la
@@ -1056,6 +1104,9 @@ function _mtyParts(t){ // respaldo si el navegador no soporta timeZone en Intl
    Las duraciones (handleSec, segmentos) son restas entre dos instantes: los dos deben salir de serverNow(),
    nunca uno de Date.now(), o el desfase del teléfono entra en la duración. */
 let _skewMs=0, _skewKnown=false;
+// Carnes plan §3.2 — a phone restarted inside the cold room has no server to ask: reuse the last measured skew (30 days)
+// instead of falling back to its own clock (the UTC+8 phones). syncClock overwrites it whenever the server answers.
+try{ const k=JSON.parse(localStorage.getItem('calii_skew')||'null'); if(k && typeof k.ms==='number' && Date.now()-k.at<30*86400000){ _skewMs=k.ms; _skewKnown=true; } }catch(_){}
 function serverNow(){ return new Date(Date.now()+_skewMs); }
 function skewMinutes(){ return Math.round(_skewMs/60000); }
 async function syncClock(){
@@ -1067,7 +1118,8 @@ async function syncClock(){
     const h=r.headers.get('Date');
     if(h){
       const srv=Date.parse(h);
-      if(!isNaN(srv)){ _skewMs=srv+Math.round((Date.now()-t0)/2)-Date.now(); _skewKnown=true; }
+      if(!isNaN(srv)){ _skewMs=srv+Math.round((Date.now()-t0)/2)-Date.now(); _skewKnown=true;
+        try{ localStorage.setItem('calii_skew', JSON.stringify({ms:_skewMs, at:Date.now()})); }catch(_){} }
     }
   }catch(_){ /* sin conexión → se usa el reloj del equipo, con la zona ya anclada */ }
   try{ renderClockWarning(); }catch(_){}
@@ -1260,7 +1312,7 @@ function startOutboxTimer(){
 window.addEventListener('online', ()=>flushOutbox());
 
 /* ── STATE ── */
-const S = { hub:'', assembler:'', assemblers:[], items:[], imgDb:{}, imgCount:0, results:[], activeIdx:0, listScrollY:0, _archiveData:[], _archiveLoaded:false, _orderLoaded:false, _orderStale:false, orderDate:'', segments:[],
+const S = { hub:'', area:(()=>{ try{ return localStorage.getItem('calii_area')==='carnes'?'carnes':'abarrotes'; }catch(_){ return 'abarrotes'; } })(), assembler:'', assemblers:[], items:[], imgDb:{}, imgCount:0, results:[], activeIdx:0, listScrollY:0, _archiveData:[], _archiveLoaded:false, _orderLoaded:false, _orderStale:false, orderDate:'', segments:[],
   ronda:1, baseDate:'', _r1Armado:null, _recuperado:false, // §3.5 round 2 (complemento); _recuperado = v2.2/F5 rebuilt-from-picks assembly
   // inventory semáforo (§3.4)
   _picks:[], _picksMaxTs:'', _picksDay:'', _lights:{}, _contradicted:{}, _pollTimer:null, _picksReachable:true,
@@ -1324,8 +1376,11 @@ function slugify(s){ return String(s).trim().normalize('NFD').replace(/[̀-ͯ]/g
 
 /* ── ASSEMBLER MANAGEMENT ── */
 async function loadAssemblers(){
-  try{ const t=await sbFetch('assemblers.json'); S.assemblers=JSON.parse(t)||[]; }
-  catch(e){ S.assemblers=[]; }
+  try{ const t=await sbFetch('assemblers.json'); S.assemblers=JSON.parse(t)||[]; try{ localStorage.setItem('calii_assemblers', JSON.stringify(S.assemblers)); }catch(_){} }
+  catch(e){ // offline (carnes plan §3.2): the last list this phone saw, so the name still lands on picks and the report
+    let c=null; try{ c=JSON.parse(localStorage.getItem('calii_assemblers')||'null'); }catch(_){}
+    S.assemblers=(isNetErr(e)&&Array.isArray(c))?c:[];
+  }
 }
 async function saveAssemblers(){
   try{
@@ -1333,6 +1388,7 @@ async function saveAssemblers(){
     // Delete first so the subsequent upload is always a fresh INSERT.
     try{ await sbDelete('assemblers.json'); }catch(_){}
     await sbUpload('assemblers.json', JSON.stringify(S.assemblers));
+    try{ localStorage.setItem('calii_assemblers', JSON.stringify(S.assemblers)); }catch(_){}
     toast('Lista de armadores guardada');
   }catch(e){ toast('Error al guardar: '+e.message); }
 }
@@ -1370,7 +1426,7 @@ function updateStartBtn(){
   const blockedByPartial=!!_pendingPartial||checking||checkFailed;
   const blockedByStale=S._orderStale && !_staleAck;
   const baseReady=S.hub&&S._orderLoaded&&(!needsAssembler||S.assembler);
-  btn.disabled=blockedByPartial||blockedByStale||!baseReady;
+  btn.disabled=blockedByPartial||blockedByStale||!baseReady||aisleBlocked();
   btn.textContent=checking?'Verificando progreso…':'Iniciar armado →';
   if(errEl){
     if(checkFailed && baseReady && !blockedByStale){
@@ -1653,11 +1709,29 @@ document.getElementById('pin-modal-bg').addEventListener('click',e=>{
   if(e.target===document.getElementById('pin-modal-bg')) closePinModal();
 });
 
+/* ── ASSEMBLER: AREA (carnes plan §2.2) — remembered per phone; changing it drops the hub picked in the other area ── */
+function renderAreaSeg(){ document.querySelectorAll('#area-seg button').forEach(b=>b.classList.toggle('active', b.dataset.a===S.area)); }
+function setAssemblerArea(a){
+  if(!AREAS.includes(a)) return;
+  renderAreaSeg(); if(a===S.area) return;
+  S.area=a; try{ localStorage.setItem('calii_area', a); }catch(_){}
+  renderAreaSeg();
+  document.querySelectorAll('#hub-grid .hub-btn').forEach(b=>b.classList.remove('selected'));
+  S.hub=''; S.items=[]; S.assembler=''; S._orderLoaded=false; S._partialCheck='none';
+  _pendingPartial=null; _pendingPartialOtherDevice=false; _partialCheckRetried=false; _recoverablePartial=null;
+  document.getElementById('start-btn').disabled=true;
+  const st=document.getElementById('fetch-status'); st.className='fetch-status hidden'; st.textContent=''; st.onclick=null; st.style.cursor='';
+  ['partial-save-notice','partial-check-error'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.style.display='none'; el.innerHTML=''; } });
+  const ag=document.getElementById('assembler-group'); if(ag) ag.style.display='none';
+  if(_paOpen) loadPedidosArmados();
+}
+function areaPrefix(hub){ return hubArea(hub)==='carnes'?'Carnes · ':''; }
+
 /* ── ASSEMBLER: HUB SELECT + AUTO-FETCH ── */
 function pickHub(btn, name){
   document.querySelectorAll('#hub-grid .hub-btn').forEach(b=>b.classList.remove('selected'));
   btn.classList.add('selected');
-  S.hub=name; S.items=[]; S.assembler=''; S._orderLoaded=false;
+  S.hub=areaHub(name, S.area); S.items=[]; S.assembler=''; S._orderLoaded=false; // carnes plan §2.1 — the area rides on the hub name
   document.getElementById('start-btn').disabled=true;
   // Reset partial notice + check state when hub changes (v2.2/F3/F5)
   _pendingPartial=null; _pendingPartialOtherDevice=false; S._partialCheck='none'; _partialCheckRetried=false; _recoverablePartial=null;
@@ -1666,7 +1740,8 @@ function pickHub(btn, name){
   // Hide assembler group until order is confirmed loaded
   const agroup=document.getElementById('assembler-group');
   if(agroup) agroup.style.display='none';
-  fetchOrderForHub(name);
+  _aisleDraft={mode:'all', set:[]}; S.aisles=null; renderAisleGroup();
+  fetchOrderForHub(S.hub);
 }
 
 // v2.3/D2 — the ONE rule for "this hub's current order", shared by assemblers and coordinator. localeCompare
@@ -1708,16 +1783,16 @@ async function fetchOrderForHub(hub){
     st.style.cursor=''; st.onclick=null;
     if(isR2){
       st.className='fetch-status ok';
-      st.textContent=`Complemento del ${latestDate} — ${items.length} productos`;
+      st.textContent=`${areaPrefix(hub)}Complemento del ${latestDate} — ${items.length} productos`;
     } else if(stale){
       const dd=uploadDate.slice(0,10).split('-').slice(1).reverse().join('/');
       const days=Math.max(1, Math.round((Date.parse(todayStr())-Date.parse(uploadDate.slice(0,10)))/86400000));
       st.className='fetch-status warn'; st.style.cursor='pointer'; st.onclick=showStaleWarning;
-      st.textContent=`Tu solicitud es del ${dd} (${days} día${days>1?'s':''}) — NO es de hoy · toca aquí`;
+      st.textContent=`${areaPrefix(hub)}Tu solicitud es del ${dd} (${days} día${days>1?'s':''}) — NO es de hoy · toca aquí`;
       S._orderStale={ hub, dd, days, count:items.length }; // blocks Iniciar Armado until the modal is acknowledged
     } else {
       st.className='fetch-status ok'; st.style.cursor=''; st.onclick=null;
-      st.textContent=`Cargado el ${uploadDate} — ${items.length} productos`;
+      st.textContent=`${areaPrefix(hub)}Cargado el ${uploadDate} — ${items.length} productos`;
     }
     S._orderLoaded=true; S.orderDate=uploadDate;
     // §3.6: cache the parsed order so a reload in a dead zone isn't fatal
@@ -1731,16 +1806,16 @@ async function fetchOrderForHub(hub){
       S.items=cached.items; S.orderDate=cached.orderDate; S.ronda=cached.ronda||1; S.baseDate=cached.baseDate||cached.orderDate; S._r1Armado=null;
       S._orderLoaded=true;
       st.className='fetch-status ok';
-      st.textContent=`Sin conexión — usando el pedido guardado del ${cached.orderDate} (${cached.items.length} prod.)`;
+      st.textContent=`${areaPrefix(hub)}Sin conexión — usando el pedido guardado del ${cached.orderDate} (${cached.items.length} prod.)`;
       await finishOrderLoad(hub);
     } else {
       st.className='fetch-status error';
-      st.textContent='No hay pedido cargado para este hub. Contacta al coordinador.';
+      st.textContent=`No hay pedido ${hubArea(hub)==='carnes'?'de carnes ':''}cargado para este hub. Contacta al coordinador.`;
     }
   }finally{
     document.querySelectorAll('#hub-grid .hub-btn').forEach(b=>{
       b.disabled=false;
-      if(b.textContent.trim()===hub) b.classList.add('selected');
+      if(b.textContent.trim()===baseHub(hub)) b.classList.add('selected');
     });
   }
 }
@@ -1770,8 +1845,10 @@ async function finishOrderLoad(hub){
     agroup.style.display='none';
     S.assembler='';
   }
+  loadAisleDraft(hub, S.orderDate); renderAisleGroup();
   updateStartBtn();
   await checkForPartialSave(); // v2.2/F3 — must resolve before Iniciar Armado can be judged safe to enable
+  renderAisleGroup(); // counts from the partial, when there is one
 }
 
 /* ── COORDINATOR ── */
@@ -1780,6 +1857,20 @@ async function finishOrderLoad(hub){
    (orders, reports, partials) are fetched once and shared by Pedidos and Armados until the next reload. */
 const COORD_PAGES=['pedidos','armados','verificar','faltantes','metricas','cierre','armadores','imagenes'];
 let _coordPage='pedidos';
+// Carnes plan phase 2 — one area at a time for every coordinator page; coordHubs() replaces HUBS in their loops.
+let _coordArea='abarrotes';
+try{ if(localStorage.getItem('calii_coord_area')==='carnes') _coordArea='carnes'; }catch(_){}
+function coordHubs(){ return HUBS.map(h=>areaHub(h,_coordArea)); }
+function fileHub(hub){ return String(hub).replace(CARNES_SUFFIX,'_carnes').replace(/\s+/g,'_'); } // download names; abarrotes unchanged
+function cierrePrefix(){ return _coordArea==='carnes'?'inventario_cierre/carnes/':'inventario_cierre/'; }
+function setCoordArea(a){
+  if(!AREAS.includes(a)||a===_coordArea) return;
+  _coordArea=a; try{ localStorage.setItem('calii_coord_area', a); }catch(_){}
+  _archHub=''; const hs=document.getElementById('arch-hub'); if(hs) hs.innerHTML='<option value="">Todos los hubs</option>';
+  const mh=document.getElementById('mf-hub'); if(mh) mh.value='';
+  ['coord-hub-list','coord-morning','coord-reports','vc-hubs','vc-result','invtoday-body'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
+  loadCoordinatorScreen();
+}
 try{ const p=localStorage.getItem('calii_coord_page'); if(COORD_PAGES.includes(p)) _coordPage=p; }catch(_){}
 let _coordHubData=null, _coordHubDataP=null, _armadosView='hoy';
 // ↺, PIN entry, and every action that changes the bucket call this: drop cached data, reload the open page.
@@ -1799,6 +1890,9 @@ async function showCoordPage(name){
     if(on) b.scrollIntoView({block:'nearest', inline:'nearest'});
   });
   document.querySelectorAll('.coord-page').forEach(sec=>{ sec.style.display = sec.id==='coord-page-'+name ? 'block' : 'none'; });
+  const seg=document.getElementById('coord-area-seg'); // area-free pages hide the switch
+  seg.style.display=(name==='armadores'||name==='imagenes')?'none':'';
+  seg.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.a===_coordArea));
   document.querySelector('#screen-coordinator .coord-body').classList.toggle('wide', name==='metricas');
   window.scrollTo(0,0);
   if(name==='pedidos'){
@@ -1901,7 +1995,7 @@ async function orderStatus(hub, od, partialFiles, reportFiles){
 // Stage 1 — the per-hub file lists (orders, reports, partials, pedido_completo). Enough to draw the Pedidos cards and
 // the whole Armados page. Stage 2 (computeCoordStatuses) adds statuses on top; Armados never waits for it.
 async function fetchCoordHubData(){
-  return Promise.all(HUBS.map(async hub=>{
+  return Promise.all(coordHubs().map(async hub=>{
     try{
       const [orderFiles, reportFiles, partialFiles]=await Promise.all([
         sbList(`orders/${HUB_SLUG[hub]}/`),
@@ -1967,7 +2061,8 @@ async function computeCoordStatuses(hubData){
 // v2.3/C1 — leftover sweep + respaldo pruning: once a day per device, one hub at a time, in the background.
 async function runCoordMaintenance(hubData){
   const today=todayStr();
-  try{ if(localStorage.getItem('calii_coord_maint')===today) return; localStorage.setItem('calii_coord_maint', today); }catch(_){ return; } // no storage → skip (file:// tabs)
+  const mk='calii_coord_maint'+(hubData.length&&hubArea(hubData[0].hub)==='carnes'?'_carnes':''); // once a day per area
+  try{ if(localStorage.getItem(mk)===today) return; localStorage.setItem(mk, today); }catch(_){ return; } // no storage → skip (file:// tabs)
   for(const h of hubData){
     if(h.loadError) continue;
     try{ await sweepLeftoverPartials(h.hub, h._parts, h._reports); }catch(e){ console.warn('sweep partials:',e); }
@@ -2046,7 +2141,7 @@ function renderPedidosPage(hubData){
       <div class="hub-card-meta">${badge}${status&&status.verif?verifChipHtml(status.verif):''}${sub?`<span>${escH(sub)}</span>`:''}</div>
       ${detail?`<div class="hub-card-detail">${escH(detail)}</div>`:''}
       <div class="hub-card-actions">
-        <label class="coord-upload-btn">Subir CSV<input type="file" accept=".csv" onchange="uploadHubCSV(this,'${escH(hub)}')"></label>
+        <label class="coord-upload-btn">Subir CSV${hubArea(hub)==='carnes'?' carnes':''}<input type="file" accept=".csv" onchange="uploadHubCSV(this,'${escH(hub)}')"></label>
         ${noSurtidoBtn}${recoverBtn}
         ${!pendingSt&&status&&(status.kind==='progreso'||status.kind==='perdido')&&!status.unreadable?`<button class="coord-del-btn" onclick="cardCloseOrder('${escH(hub)}')" title="Generar el reporte con lo que se armó">Cerrar como terminado</button>`:''}
         <button class="coord-nosurt-btn" onclick="openRespaldos('${escH(hub)}')" title="Copias guardadas por 30 días">Respaldos</button>
@@ -2155,7 +2250,7 @@ function renderArchive(){
   const el=document.getElementById('coord-archive-list');
   const hubSel=document.getElementById('arch-hub');
   if(hubSel && hubSel.options.length<=1){
-    hubSel.innerHTML='<option value="">Todos los hubs</option>'+HUBS.map(h=>`<option value="${escH(h)}">${escH(h)}</option>`).join('');
+    hubSel.innerHTML='<option value="">Todos los hubs</option>'+coordHubs().map(h=>`<option value="${escH(h)}">${escH(h)}</option>`).join('');
     hubSel.value=_archHub;
   }
   const cut=_archDays>0 ? localDateStr(new Date(serverNow().getTime()-_archDays*86400000)) : '';
@@ -2204,12 +2299,30 @@ async function uploadHubCSV(input, hub){
   }
   return processHubUpload(hub, text);
 }
-async function processHubUpload(hub, text){
+// Carnes plan §2.2 — which area a file looks like, from its Temp column: Ambiente / ≥15 °C = abarrotes, ≤8 °C = carnes
+// (cold rooms: frescos 1, congelados -18). Needs 80 % of the rows that carry a Temp to agree; otherwise null (no warning).
+function csvTempArea(items){
+  let amb=0, cold=0;
+  for(const r of items){ const t=String(r['Temp']||'').trim(); if(!t) continue; const n=parseFloat(t);
+    if(isNaN(n)){ if(/ambiente/i.test(t)) amb++; } else if(n>=15) amb++; else if(n<=8) cold++; }
+  const tot=amb+cold; if(tot<5) return null;
+  return cold>=0.8*tot?'carnes':amb>=0.8*tot?'abarrotes':null;
+}
+async function processHubUpload(hub, text, opts={}){
   const badge=document.getElementById(`badge-${HUB_SLUG[hub]}`);
   try{
     const parsed=Papa.parse(text,{header:true,dynamicTyping:false,skipEmptyLines:true});
     const items=parsed.data.filter(r=>{ const q=parseFloat(r['Solicitud (kg/pz)']); return !isNaN(q)&&q>0; });
     if(!items.length) throw new Error('CSV sin productos válidos');
+    const looks=csvTempArea(items), area=hubArea(hub);
+    if(!opts.areaOk && looks && looks!==area){
+      if(badge){ badge.className='coord-hub-badge empty'; badge.textContent='Verificar'; }
+      showModal(`Este archivo parece de ${AREA_LABEL[looks].toLowerCase()}`,
+        `Lo estás subiendo como ${AREA_LABEL[area].toLowerCase()} de ${baseHub(hub)}, pero la columna Temp dice ${looks==='carnes'?'refrigerado o congelado':'ambiente'} en casi todos los productos.\n\nSi es el archivo equivocado, cancela y súbelo en ${AREA_LABEL[looks]} (arriba).`,
+        'Subir de todos modos', 'm-danger', ()=>processHubUpload(hub, text, {areaOk:true}));
+      document.getElementById('m-cancel').onclick=()=>{ closeModal(); loadCoordinatorScreen(); };
+      return;
+    }
     const fields=parsed.meta.fields||Object.keys(items[0]);
 
     // Check for suspicious barcodes
@@ -2267,14 +2380,14 @@ async function doUpload(hub, text, items, badge, fields){
 // from the LATEST upload wins (a fresher snapshot is never worse — see §2). Read-merge-write; the race
 // between two near-simultaneous uploads is tolerable (loser is one hub's rows for one day, re-uploadable).
 async function mergeInventarioDia(hub, items){
-  const day=todayStr(), path=`inventario_dia/${day}.json`, uploadedAt=serverNow().toISOString();
+  const day=todayStr(), path=invDiaPath(day, hubArea(hub)), uploadedAt=serverNow().toISOString();
   let skus={};
   try{ const cur=JSON.parse(await sbFetch(path)); if(cur && cur.skus) skus=cur.skus; }catch(_){}
   (items||[]).forEach(item=>{
     const raw=String(item['Inventario hub saliente']||'').trim(); if(raw==='') return;
     const n=Number(raw); if(isNaN(n)) return;
     const k=skuKeyOf(item), unidad=itemUnit(item), prev=skus[k];
-    if(prev && prev.unidad && prev.unidad!==unidad){ console.warn('inventario_dia: unidad distinta para',k,'— no se sobrescribe'); return; }
+    if(prev && prev.unidad && normUnit(prev.unidad)!==unidad){ console.warn('inventario_dia: unidad distinta para',k,'— no se sobrescribe'); return; }
     if(!prev || uploadedAt>String(prev.uploadedAt||'')) skus[k]={inv:n, unidad, hub, uploadedAt};
   });
   const body=JSON.stringify({date:day, updatedAt:uploadedAt, skus});
@@ -2596,8 +2709,10 @@ function startAssembly(){
   S.segments=[newSegment()];
   S._picks=[]; S._picksMaxTs=''; S._picksDay=''; S._lights={}; S._contradicted={}; S._picksReachable=true; _revisarRepartitionPending=false; _listFilter='all';
   _expandedIdx=-1;
+  applyAisleDraft();
   S.listScrollY=0; buildList(); showScreen('list');
   loadPicks().then(()=>{ renderList(); }); loadInvDia(); startPicksPoll();
+  syncSplitProgress().catch(()=>{}); // Pasillos — another phone may have started this order a moment ago
 }
 
 /* ── TIMING SEGMENTS (§3.1) — one open segment per working session; the overnight gap between
@@ -2614,11 +2729,15 @@ function computeHandleSec(r){
 }
 
 /* ── LIST ── */
-function buildList(){ document.getElementById('list-hub').textContent=S.hub; renderList(); }
+function buildList(){ // carnes plan §2.2 — the area is its own tag, so a long hub name can't truncate it away
+  document.getElementById('list-hub').textContent=baseHub(S.hub);
+  document.getElementById('list-area').style.display=hubArea(S.hub)==='carnes'?'':'none';
+  renderList();
+}
 function itemRowHtml(item,i){
   const result=S.results[i], bc=cleanBC(item['Código de barras']);
   const pos=String(item['Posición armado']||'—').replace(/[\[\]]/g,'').trim();
-  const name=item['Producto']||'Sin nombre', unit=item['Kg/Pz']||'Pz';
+  const name=item['Producto']||'Sin nombre', unit=itemUnit(item);
   const rawQ=parseFloat(item['Solicitud (kg/pz)'])||0;
   const reqQ=unit==='Kg'?rawQ.toFixed(2):Math.ceil(rawQ);
   const imgUrl=getImgUrl(item);
@@ -2631,7 +2750,7 @@ function itemRowHtml(item,i){
   const icon=statusIcon(result.status);
   const bcWarn=(result.status!==ITEM_STATUS.PENDING && isBcException(result.bcStatus))?`<span class="row-bc-warn" title="Revisar código de barras">${ic('alert')}</span>`:'';
   const thumb=imgUrl?`<img src="${escH(imgUrl)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'row-thumb-ph'}))">` :`<span class="row-thumb-ph"></span>`;
-  return `<div class="item-row status-${result.status}" id="item-row-${i}" onclick="openDetail(${i})">
+  return `<div class="${rowCls(i)}" id="item-row-${i}" onclick="openDetail(${i})">
       <div class="row-thumb">${thumb}</div>
       <div class="row-body">
         <div class="row-name">${escH(name)}</div>
@@ -2642,10 +2761,11 @@ function itemRowHtml(item,i){
     <div id="detail-panel-${i}" class="item-expand-panel" style="display:none"></div>`;
 }
 function renderList(){
-  const total=S.items.length, done=S.results.filter(r=>r.status!==ITEM_STATUS.PENDING).length;
+  const {done,total}=myProgress();
   const pct=total?Math.round(done/total*100):0;
   document.getElementById('list-prog-fill').style.width=pct+'%';
   document.getElementById('list-prog-label').textContent=`${done}/${total}`;
+  updateAisleHdrChip();
   // Contradicted skips collect in a section at the bottom — always expanded, pending rows never move (§3.4)
   const main=[], revisar=[];
   S.items.forEach((item,i)=>{ (S._contradicted[i]?revisar:main).push(itemRowHtml(item,i)); });
@@ -2669,14 +2789,15 @@ function applyListFilter(){
   document.querySelectorAll('#list-filter-seg button').forEach(b=>b.classList.toggle('active', b.dataset.f===_listFilter));
   const empty=document.getElementById('pending-empty');
   if(empty){
-    const anyPending=S.results.some(r=>r&&r.status===ITEM_STATUS.PENDING);
+    const anyPending=S.results.some((r,i)=>r&&r.status===ITEM_STATUS.PENDING&&inMyAisles(i));
     empty.style.display=(_listFilter==='pending'&&!anyPending)?'flex':'none';
   }
 }
 function updateListProgress(){
-  const total=S.items.length, done=S.results.filter(r=>r.status!==ITEM_STATUS.PENDING).length;
+  const {done,total}=myProgress();
   document.getElementById('list-prog-fill').style.width=(total?Math.round(done/total*100):0)+'%';
   document.getElementById('list-prog-label').textContent=`${done}/${total}`;
+  updateAisleHdrChip(); updateNextHdrBtn();
   applyListFilter(); // a just-resolved row leaves the filtered view; refresh the empty-state (§8.9)
 }
 
@@ -2701,6 +2822,7 @@ function openDetail(idx){
   panel.innerHTML=buildDetailPanelHtml(idx);
   panel.style.display='block';
   if(row) row.classList.add('expanded');
+  updateNextHdrBtn();
   setTimeout(()=>{
     // Scroll the ROW to the top (below the sticky header via its scroll-margin-top), not the panel —
     // block:'nearest' on a tall panel lands on the panel's bottom edge and hides the product name (§8.11c).
@@ -2718,7 +2840,7 @@ function collapseDetail(){
   const row=document.getElementById(`item-row-${_expandedIdx}`);
   if(panel){ panel.style.display='none'; panel.innerHTML=''; }
   if(row) row.classList.remove('expanded');
-  _expandedIdx=-1;
+  _expandedIdx=-1; updateNextHdrBtn();
   // A poll found a new 🔁 while this panel was open — now safe to re-partition the list
   if(_revisarRepartitionPending){ _revisarRepartitionPending=false; renderList(); }
 }
@@ -2726,7 +2848,7 @@ function collapseDetail(){
 function buildDetailPanelHtml(idx){
   const item=S.items[idx], result=S.results[idx];
   const bc=cleanBC(item['Código de barras']);
-  const unit=item['Kg/Pz']||'Pz', rawQ=parseFloat(item['Solicitud (kg/pz)'])||0;
+  const unit=itemUnit(item), rawQ=parseFloat(item['Solicitud (kg/pz)'])||0;
   const reqQ=unit==='Kg'?rawQ.toFixed(2):Math.ceil(rawQ);
   const imgUrl=getImgUrl(item);
   const pos=String(item['Posición armado']||'—').replace(/[\[\]]/g,'').trim();
@@ -2888,7 +3010,7 @@ function resetBC(){ S.results[S.activeIdx].bcStatus=BC_STATUS.PENDING; S.results
 /* ── QTY ── */
 function stepQty(dir){
   const f=document.getElementById('qty-field'); if(!f) return;
-  const unit=S.items[S.activeIdx]['Kg/Pz']||'Pz', step=unit==='Kg'?0.1:1;
+  const unit=itemUnit(S.items[S.activeIdx]), step=unit==='Kg'?0.1:1;
   const val=Math.max(0,(parseFloat(f.value)||0)+dir*step);
   f.value=unit==='Kg'?val.toFixed(2):Math.round(val);
 }
@@ -2896,7 +3018,7 @@ function stepQty(dir){
 /* ── CONFIRM / SKIP ── */
 function confirmItem(){
   const idx=S.activeIdx, item=S.items[idx], result=S.results[idx];
-  const bc=cleanBC(item['Código de barras']), unit=item['Kg/Pz']||'Pz';
+  const bc=cleanBC(item['Código de barras']), unit=itemUnit(item);
   const reqQ=unit==='Kg'?parseFloat(item['Solicitud (kg/pz)'])||0:Math.ceil(parseFloat(item['Solicitud (kg/pz)'])||0);
   if(bc&&result.bcStatus===BC_STATUS.PENDING){
     const scanned=cleanBC((document.getElementById('bc-field')||{}).value||'');
@@ -2916,7 +3038,7 @@ function confirmItem(){
   result._invAmbiguo=!!(lt0&&lt0.invAmbiguo); // §2b — measure how often the ambiguous-snapshot cap fires
   // §8.4 — Estado is purely the quantity outcome; the barcode axis is bcStatus + the CSV's "Verificación código".
   // Pz reqQ is Math.ceil(...) and assemblers enter whole pieces, so ±0.5 here is equivalent to 0 — no grace band.
-  const tol=unit==='Kg'?0.05:0.5;
+  const tol=qtyTol(unit,reqQ);
   if(picked===0)                       result.status=ITEM_STATUS.SKIPPED;
   else if(Math.abs(picked-reqQ)<=tol)  result.status=ITEM_STATUS.COMPLETED;
   else if(picked>reqQ)                 result.status=ITEM_STATUS.SOBRANTE;
@@ -2941,11 +3063,190 @@ function markFaltante(reason){
   recordPick(idx); pollPicks();
   advanceToNextPending(idx);
 }
-// After resolving an item, jump to the next PENDING one further down the list (never backward).
+// After resolving an item, jump to the next PENDING one further down the list (never backward), in this phone's aisles.
 function advanceToNextPending(fromIdx){
   for(let k=fromIdx+1;k<S.items.length;k++){
-    if(S.results[k] && S.results[k].status===ITEM_STATUS.PENDING){ setTimeout(()=>openDetail(k),160); return; }
+    if(S.results[k] && S.results[k].status===ITEM_STATUS.PENDING && inMyAisles(k)){ setTimeout(()=>openDetail(k),160); return; }
   }
+}
+// "Siguiente" in the list header, next to Finalizar — navigation only: the open product stays exactly as it is (pending
+// stays pending, nothing is recorded), like tapping the next row. Next pending in list order (the 🔁 section last),
+// wrapping to the top; -1 when this is the only one left.
+function nextPendingIdx(fromIdx){
+  const order=[...S.items.keys()].filter(i=>!S._contradicted[i]).concat([...S.items.keys()].filter(i=>S._contradicted[i]));
+  const at=order.indexOf(fromIdx);
+  for(let n=1;n<order.length;n++){ const k=order[(at+n)%order.length]; if(S.results[k]&&S.results[k].status===ITEM_STATUS.PENDING&&inMyAisles(k)) return k; }
+  return -1;
+}
+// The header button shows only while a product is open and another one is pending
+function updateNextHdrBtn(){ const b=document.getElementById('next-hdr-btn'); if(b) b.style.display=(_expandedIdx>=0&&nextPendingIdx(_expandedIdx)>=0)?'':'none'; }
+function goNextItem(){
+  const k=nextPendingIdx(_expandedIdx);
+  if(k<0){ toast('No hay otro producto pendiente'); return; }
+  collapseDetail(); setTimeout(()=>openDetail(k),60);
+}
+
+/* ── PASILLOS (Zapopan, Condesa) — one order split by aisle across phones working AT THE SAME TIME ──
+   The aisle is the letter of Posición armado ([C-1-2] → C). The phone only SHOWS its aisles: S.items/S.results and the
+   partial stay the whole order, so the report is one file per order, as always. Each phone saves its own versioned copy
+   (§8.2); every SPLIT_SYNC_MS, on Finalizar and on Continuar, the other phones' newest copies are merged in per product:
+   resolved beats pending, both resolved → the later confirmedAt wins. Nothing is ever un-resolved by a merge. */
+const SPLIT_HUBS=['MH Zapopan','MH Condesa'], SPLIT_SYNC_MS=20000, NO_AISLE='—';
+function isSplitHub(hub){ return SPLIT_HUBS.includes(baseHub(hub)); }
+// Carnes plan phase 5 — the Pasillos merge (every phone's copy, per product) also runs for every carnes hub: two phones can
+// work one carnes order with no signal, and newest-copy-wins would drop one phone's work when they sync. No aisle picker there.
+function mergesCopies(hub){ return isSplitHub(hub) || hubArea(hub)==='carnes'; }
+function itemAisle(item){ const a=parsePos(item&&item['Posición armado'])[0]; return (!a||a==='￿')?NO_AISLE:a; }
+function aisleLabel(a){ return a===NO_AISLE?'Sin posición':a; }
+function inMyAisles(i){ return !S.aisles || S.aisles.includes(itemAisle(S.items[i])); }
+function rowCls(i){ const r=S.results[i]; return `item-row status-${r?r.status:'pending'}${inMyAisles(i)?'':' aisle-out'}`; }
+function myProgress(){
+  let done=0, total=0;
+  S.results.forEach((r,i)=>{ if(!inMyAisles(i)) return; total++; if(r&&r.status!==ITEM_STATUS.PENDING) done++; });
+  return {done,total};
+}
+function aislesKey(hub, od){ return 'calii_aisles_'+HUB_SLUG[hub]+'__'+od; }
+function aisleStats(items, results){ // {aisle:{total,pend}}; results null → nothing resolved yet
+  const m={};
+  (items||[]).forEach((it,i)=>{ const a=itemAisle(it), s=m[a]||(m[a]={total:0,pend:0}); s.total++; const r=results&&results[i]; if(!r||r.status==='pending') s.pend++; });
+  return m;
+}
+function aisleOrder(st){ return Object.keys(st).sort((a,b)=>a===NO_AISLE?1:b===NO_AISLE?-1:a.localeCompare(b)); }
+// The number on a chip is what's still pending in that aisle; a finished aisle shows a check
+function aisleChipsHtml(st, set, fn){
+  return aisleOrder(st).map(a=>{ const s=st[a], on=set.includes(a), done=s.pend===0;
+    return `<button class="aisle-chip${on?' is-active':''}${done?' is-done':''}" onclick="${fn}('${escH(a)}')" aria-pressed="${on}">${escH(aisleLabel(a))}<small>${done?ic('check','ic-sm'):s.pend}</small></button>`; }).join('');
+}
+function aisleNoteText(st, set){
+  if(!set.length) return 'Toca los pasillos que vas a armar. El número es lo que falta en cada uno.';
+  const n=set.reduce((t,a)=>t+(st[a]?st[a].pend:0),0);
+  return `Vas a ver ${n} producto${n===1?'':'s'} pendiente${n===1?'':'s'} ${set.length===1?'del pasillo':'de los pasillos'} ${set.map(aisleLabel).join(', ')}. Los demás pasillos los puede armar otra persona al mismo tiempo.`;
+}
+// Setup screen: the choice made before Iniciar / Continuar. Remembered per phone and order (calii_aisles_*).
+let _aisleDraft={mode:'all', set:[]};
+function loadAisleDraft(hub, od){
+  _aisleDraft={mode:'all', set:[]};
+  try{ const j=JSON.parse(localStorage.getItem(aislesKey(hub,od))||'null'); if(Array.isArray(j)&&j.length) _aisleDraft={mode:'some', set:j}; }catch(_){}
+}
+function aisleBlocked(){ return isSplitHub(S.hub) && _aisleDraft.mode==='some' && !_aisleDraft.set.length; }
+function renderAisleGroup(){
+  const g=document.getElementById('aisle-group'); if(!g) return;
+  if(!isSplitHub(S.hub)||!S._orderLoaded||!S.items.length){ g.style.display='none'; return; }
+  g.style.display='block';
+  document.querySelectorAll('#aisle-mode-seg button').forEach(b=>b.classList.toggle('active', b.dataset.m===_aisleDraft.mode));
+  const src=_pendingPartial||{items:S.items, results:null}, st=aisleStats(src.items, src.results);
+  const some=_aisleDraft.mode==='some';
+  _aisleDraft.set=_aisleDraft.set.filter(a=>st[a]); // a remembered aisle this order doesn't have
+  document.getElementById('aisle-chips').innerHTML=some?aisleChipsHtml(st, _aisleDraft.set, 'toggleAisle'):'';
+  document.getElementById('aisle-note').textContent=some?aisleNoteText(st, _aisleDraft.set):'';
+}
+function setAisleMode(m){ _aisleDraft.mode=m==='some'?'some':'all'; renderAisleGroup(); updateStartBtn(); }
+function toggleAisle(a){ const s=_aisleDraft.set; _aisleDraft.set=s.includes(a)?s.filter(x=>x!==a):[...s,a]; renderAisleGroup(); updateStartBtn(); }
+// Called by startAssembly / resumePartialSave: the draft becomes this session's view
+function applyAisleDraft(){
+  S.aisles=(isSplitHub(S.hub)&&_aisleDraft.mode==='some'&&_aisleDraft.set.length)?[..._aisleDraft.set]:null;
+  try{ if(S.aisles) localStorage.setItem(aislesKey(S.hub,S.orderDate), JSON.stringify(S.aisles)); else localStorage.removeItem(aislesKey(S.hub,S.orderDate)); }catch(_){}
+}
+function updateAisleHdrChip(){
+  const el=document.getElementById('aisle-hdr-chip'); if(!el) return;
+  if(!isSplitHub(S.hub)){ el.style.display='none'; return; }
+  el.style.display='';
+  el.textContent=S.aisles?`Pasillos ${S.aisles.map(aisleLabel).join(', ')}`:'Todo el pedido';
+}
+// List header chip → change aisles mid-assembly (e.g. take over an aisle nobody is doing)
+let _aislePick=null;
+function openAislePicker(){
+  collapseDetail();
+  _aislePick={mode:S.aisles?'some':'all', set:S.aisles?[...S.aisles]:[]};
+  showModal('Pasillos que armas', '', 'Listo', 'm-ok', ()=>{
+    const p=_aislePick; _aislePick=null;
+    if(p.mode==='some'&&!p.set.length){ toast('Elige al menos un pasillo'); return; }
+    _aisleDraft={mode:p.mode, set:p.set}; applyAisleDraft();
+    renderList();
+  });
+  renderAislePicker();
+}
+function renderAislePicker(){
+  const p=_aislePick; if(!p) return;
+  const st=aisleStats(S.items, S.results), all=S.results.length, pend=S.results.filter(r=>r.status===ITEM_STATUS.PENDING).length;
+  document.getElementById('m-body').innerHTML=`<span class="list-filter-seg" style="margin:0 0 8px;display:inline-flex">
+      <button class="${p.mode==='all'?'active':''}" onclick="_aislePick.mode='all';renderAislePicker()">Todo el pedido</button>
+      <button class="${p.mode==='some'?'active':''}" onclick="_aislePick.mode='some';renderAislePicker()">Por pasillos</button></span>
+    ${p.mode==='some'?`<span class="aisle-chips" style="display:flex">${aisleChipsHtml(st, p.set, 'toggleAislePick')}</span><span class="aisle-note" style="display:block">${escH(aisleNoteText(st, p.set))}</span>`:''}
+    <span class="aisle-note" style="display:block">Pedido completo: faltan ${pend} de ${all}.</span>`;
+}
+function toggleAislePick(a){ const s=_aislePick.set; _aislePick.set=s.includes(a)?s.filter(x=>x!==a):[...s,a]; renderAislePicker(); }
+
+// Product identity across phones: barcode/name + position + occurrence, so the same order loaded twice lines up
+function itemKeys(items){ const seen={}; return items.map(it=>{ const k=skuKeyOf(it)+'|'+String(it['Posición armado']||'').trim(); seen[k]=(seen[k]||0)+1; return k+'#'+seen[k]; }); }
+function resultEpoch(r){ const t=r&&r.confirmedAt; return t?(t instanceof Date?t.getTime():Date.parse(t)||0):0; }
+// Merge other.results into results (in place). toDate: results are live S.results (Date) rather than a payload (ISO).
+// skipIdx: the product open on screen — never swapped under the assembler's hands; the next sync takes it.
+function mergeResultsInto(items, results, other, skipIdx, toDate){
+  if(!other||!Array.isArray(other.items)||!Array.isArray(other.results)) return 0;
+  const map={}; itemKeys(other.items).forEach((k,j)=>{ map[k]=j; });
+  let n=0;
+  itemKeys(items).forEach((k,i)=>{
+    if(i===skipIdx) return;
+    const j=map[k], o=j==null?null:other.results[j], m=results[i];
+    if(!o||o.status==='pending') return;
+    if(m && m.status!=='pending' && resultEpoch(o)<=resultEpoch(m)) return;
+    const c={...o}; if(toDate) c.confirmedAt=o.confirmedAt?new Date(o.confirmedAt):null;
+    results[i]=c; n++;
+  });
+  return n;
+}
+// Other phones' working sessions, so the report's minutes cover everyone. This phone's open segment stays LAST
+// (closeOpenSegment closes the last one). A foreign segment that has since ended gets its end.
+function mergeSegments(segs, other){
+  const key=s=>String(s.start)+'|'+(s.assembler||''), have={}; segs.forEach(s=>{ have[key(s)]=s; });
+  const last=segs[segs.length-1], keepLast=!!(last&&!last.end);
+  (other&&Array.isArray(other.segments)?other.segments:[]).forEach(s=>{
+    if(!s||!s.start) return;
+    const h=have[key(s)];
+    if(h){ if(!h.end&&s.end&&h!==last) h.end=s.end; return; }
+    const c={...s}; have[key(c)]=c;
+    if(keepLast) segs.splice(segs.length-1,0,c); else segs.push(c);
+  });
+}
+// Newest copy of each phone for this order (filename carries the device, §4). A version file never changes → cached.
+const _devCopyCache={};
+async function deviceCopies(hub, od, includeMine){
+  const prefix=`partials/${HUB_SLUG[hub]}/`, me=getDeviceId(), newest={};
+  (await sbList(prefix)).filter(f=>f.name&&f.name.startsWith(`${od}__`)&&f.name.endsWith('.json'))
+    .sort((a,b)=>b.name.localeCompare(a.name))
+    .forEach(f=>{ const m=f.name.match(/__\d+_\d+_([^_.]+)\.json$/); if(m&&!newest[m[1]]) newest[m[1]]=f.name; });
+  const out=[];
+  for(const [dev,name] of Object.entries(newest)){
+    if(dev===me&&!includeMine) continue;
+    let p=_devCopyCache[prefix+name];
+    if(!p){ try{ p=JSON.parse(await sbFetch(prefix+name)); _devCopyCache[prefix+name]=p; }catch(_){ continue; } } // unreadable → its older copy is still in the next listing
+    if(p&&p.hub===hub&&p.orderDate===od&&p.items?.length) out.push(p);
+  }
+  return out;
+}
+// Setup / Continuar: the copy shown = the newest one + everything the other phones resolved. Throws when offline.
+async function mergeCopiesIntoPartial(hub, od, partial){
+  const p=JSON.parse(JSON.stringify(partial)); p.segments=Array.isArray(p.segments)?p.segments:[];
+  let local=null; try{ local=JSON.parse(localStorage.getItem(partialKey(hub,od))||'null'); }catch(_){}
+  let n=0;
+  for(const c of [local, ...await deviceCopies(hub, od, true)]){ if(c&&c!==partial){ n+=mergeResultsInto(p.items, p.results, c, -1, false); mergeSegments(p.segments, c); } }
+  if(n) p._merged=n;
+  return p;
+}
+// While assembling: pull the other phones' work into this one. Returns how many products changed; throws offline.
+let _splitSyncBusy=false;
+async function syncSplitProgress(){
+  if(!mergesCopies(S.hub)||!S.items.length||!S.orderDate||_splitSyncBusy) return 0;
+  _splitSyncBusy=true; const hub=S.hub, od=S.orderDate;
+  try{
+    const copies=await deviceCopies(hub, od, false);
+    if(S.hub!==hub||S.orderDate!==od) return 0;
+    let n=0;
+    for(const c of copies){ n+=mergeResultsInto(S.items, S.results, c, _expandedIdx, true); mergeSegments(S.segments, c); }
+    if(n){ S.items.forEach((_,i)=>updateListRow(i)); updateListProgress(); savePartialProgress('merged'); } // my newest copy = everyone's work
+    return n;
+  }finally{ _splitSyncBusy=false; }
 }
 function updateListRow(idx){
   const row=document.getElementById(`item-row-${idx}`);
@@ -2953,13 +3254,29 @@ function updateListRow(idx){
     const r=S.results[idx];
     const bcWarn=(r.status!==ITEM_STATUS.PENDING && isBcException(r.bcStatus))?`<span class="row-bc-warn" title="Revisar código de barras">${ic('alert')}</span>`:'';
     const sd=row.querySelector('.row-status'); if(sd) sd.innerHTML=statusIcon(r.status)+bcWarn;
-    row.className=`item-row status-${r.status}`;
+    row.className=rowCls(idx);
   }
 }
 
 /* ── FINISH / SUMMARY ── */
-function requestFinish(){
+async function requestFinish(){
   collapseDetail();
+  if(mergesCopies(S.hub)){ // Pasillos — first take in what the other phones did; one report per order, sent by whoever finishes last
+    let offline=false;
+    toast('Revisando el avance de los otros teléfonos…', 4000);
+    try{ await syncSplitProgress(); }catch(_){ offline=true; }
+    clearToast();
+    const pend=S.results.map((r,i)=>r.status===ITEM_STATUS.PENDING?i:-1).filter(i=>i>=0);
+    const others=pend.filter(i=>!inMyAisles(i)), mine=pend.length-others.length;
+    if(others.length){
+      const st=aisleStats(S.items, S.results), list=aisleOrder(st).filter(a=>!(S.aisles||[]).includes(a)&&st[a].pend).map(a=>`${aisleLabel(a)} (${st[a].pend})`).join(', ');
+      showModal(`Faltan ${others.length} producto${others.length>1?'s':''} de otros pasillos`,
+        `Pasillos ${list}.${mine?`\n\nDe tus pasillos faltan ${mine}.`:''}\n\nSi otra persona los está armando, toca "Guardar y salir": quien termine al último envía el reporte del pedido.${offline?'\n\nSin conexión: no pude ver el avance de los otros teléfonos.':''}\n\nSi nadie más los va a armar, toca el botón «Pasillos» de arriba y agrégalos.`,
+        'Guardar y salir', 'm-ok', saveAndExit, {label:'Ver resumen de todas formas', onExtra:showSummary});
+      return;
+    }
+    if(offline && !pend.length){ toast('Sin conexión — no pude ver el avance de los otros teléfonos', 3000); }
+  }
   const pending=S.results.filter(r=>r.status===ITEM_STATUS.PENDING).length;
   if(pending>0) showModal(`${pending} producto${pending>1?'s':''} pendiente${pending>1?'s':''}`,`Hay ${pending} sin confirmar. ¿Ver el resumen de todas formas?`,'Ver resumen','m-danger',showSummary);
   else showSummary();
@@ -3093,7 +3410,7 @@ function clearSumFilter(){
 }
 // live S.results row → normalized summary row
 function liveSummaryRow(item, r){
-  const unit=item['Kg/Pz']||'Pz', rawQ=parseFloat(item['Solicitud (kg/pz)'])||0;
+  const unit=itemUnit(item), rawQ=parseFloat(item['Solicitud (kg/pz)'])||0;
   const req=unit==='Kg'?+rawQ.toFixed(2):Math.ceil(rawQ);
   const pick=r.picked!==null?(unit==='Kg'?+Number(r.picked).toFixed(2):Math.round(r.picked)):null;
   return { producto:item['Producto']||'', unit,
@@ -3146,7 +3463,7 @@ function backToListFromSummary(){
    reopens each as the same summary view, read-only. Visible to every assembler. */
 // One report CSV row → a normalized summary row (reverse of generateCSV's estado / bcVerify maps; legacy-tolerant)
 function reportRowToSummary(rr){
-  const unit=rr['Unidad']||'Pz';
+  const unit=normUnit(rr['Unidad']);
   const reqN=parseFloat(rr['Solicitado']); const req=isNaN(reqN)?null:reqN;
   const pkRaw=rr['Armado'], pkN=parseFloat(pkRaw); const pick=(pkRaw===''||pkRaw==null||isNaN(pkN))?null:pkN;
   const estado=String(rr['Estado']||'').trim();
@@ -3176,7 +3493,7 @@ async function loadPedidosArmados(){
   const box=document.getElementById('pa-list');
   box.innerHTML='<div class="coord-empty">Cargando…</div>';
   const entries=[];
-  await Promise.all(HUBS.map(async hub=>{
+  await Promise.all(HUBS.map(h=>areaHub(h,S.area)).map(async hub=>{ // the assembler's own area
     try{
       const [orderFiles, reportFiles]=await Promise.all([ sbList(`orders/${HUB_SLUG[hub]}/`), sbList(`reports/${HUB_SLUG[hub]}/`) ]);
       const cutoff=latestOrderFile(orderFiles)?.date; // v2.3/D2 — bare date; reports for this order start with it
@@ -3297,7 +3614,7 @@ function generateCSV(items, results, hub, assembler='', fileSuffix='', opts={}){
     const rowTime=r.confirmedAt||now;
     const date=rowTime.toLocaleDateString('es-MX',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'});
     const time=rowTime.toLocaleTimeString('es-MX',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
-    const unit=item['Kg/Pz']||'Pz', rawQ=parseFloat(item['Solicitud (kg/pz)'])||0;
+    const unit=itemUnit(item), rawQ=parseFloat(item['Solicitud (kg/pz)'])||0;
     const reqQ=unit==='Kg'?rawQ.toFixed(2):Math.ceil(rawQ);
     const pick=r.picked!==null?(unit==='Kg'?Number(r.picked).toFixed(2):Math.round(r.picked)):'';
     const sysBC=cleanBC(item['Código de barras']), physBC=r.scannedBC||(r.bcStatus===BC_STATUS.SCANNED?sysBC:'');
@@ -3655,7 +3972,7 @@ async function loadMetrics(force){
   let cache={};
   if(!force){ try{ cache=JSON.parse(localStorage.getItem(METRICS_CACHE_KEY)||'{}')||{}; }catch(_){ cache={}; } }
 
-  const lists=await Promise.all(HUBS.map(async hub=>{
+  const lists=await Promise.all(coordHubs().map(async hub=>{
     try{
       const files=await sbList(`metrics/${HUB_SLUG[hub]}/`);
       return files.filter(f=>f.name&&f.name.endsWith('.json')).map(f=>`metrics/${HUB_SLUG[hub]}/${f.name}`);
@@ -3671,7 +3988,8 @@ async function loadMetrics(force){
     for(const r of res){ if(r&&r[1]&&r[1].v) cache[r[0]]=r[1]; }
   }
   // Persist cache pruned to files that still exist
-  const fresh={};
+  const fresh={}, carnesPath=p=>/^metrics\/[^/]+-carnes\//.test(p);
+  for(const p of Object.keys(cache)){ if(carnesPath(p)!==(_coordArea==='carnes')) fresh[p]=cache[p]; } // the other area's sidecars stay cached
   for(const p of paths){ if(cache[p]) fresh[p]=cache[p]; }
   try{ localStorage.setItem(METRICS_CACHE_KEY, JSON.stringify(fresh)); }catch(_){}
 
@@ -3689,6 +4007,7 @@ async function loadMetrics(force){
 
   statusEl.textContent='';
   renderMetrics();
+  if(_coordArea!=='abarrotes') return; // MH Recibo's errores are abarrotes receptions only (rec_events area=abarrotes)
   await loadErroresRecepcion();
   renderMetrics();
 }
@@ -3824,7 +4143,7 @@ function downloadMetricsCSV(){
     ];
   });
   const csv=[headers,...body].map(row=>row.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
-  triggerDownload(csv, `metricas_armado_${todayStr()}.csv`);
+  triggerDownload(csv, `metricas_armado${_coordArea==='carnes'?'_carnes':''}_${todayStr()}.csv`);
 }
 
 /* ── INVENTORY SEMÁFORO (§3.4) ────────────────────────────────────────────────
@@ -3832,7 +4151,12 @@ function downloadMetricsCSV(){
    never allocates. Red is arithmetic only (scanned + confirmed units); testimony
    ("no se encontró") tops out at yellow. Missing/unreachable picks → no lights,
    assembly runs exactly as v1. ── */
-function itemUnit(item){ return item['Kg/Pz']||'Pz'; }
+// Carnes plan §0 — the order export writes Kg, kg, Pz and PZ; every Kg/Pz decision goes through normUnit.
+function normUnit(u){ const t=String(u||'').trim(), l=t.toLowerCase(); return l==='kg'?'Kg':(l==='pz'||!t)?'Pz':t; }
+function itemUnit(item){ return normUnit(item['Kg/Pz']); }
+// Carnes plan §2.3 — Kg comes in fixed packs, so Completo is ±10 %, never tighter than ±0.10 kg. Pz: whole pieces on a ceil'd request.
+const KG_TOL_PCT=0.10, KG_TOL_MIN=0.10;
+function qtyTol(unit, reqQ){ return unit==='Kg'?Math.max(KG_TOL_PCT*Math.abs(Number(reqQ)||0), KG_TOL_MIN):0.5; }
 function skuKeyOf(item){
   const bc=cleanBC(item['Código de barras']);
   return bc || ('norm:'+normName(item['Producto']||''));
@@ -3844,7 +4168,7 @@ function itemInventario(item){
   const raw=String(item['Inventario hub saliente']||'').trim();
   const rowInv=(raw==='')?null:(isNaN(Number(raw))?null:Number(raw));
   const dia=S._invDia && S._invDia[skuKeyOf(item)];
-  if(dia && dia.inv!=null && (!dia.unidad || dia.unidad===itemUnit(item))){
+  if(dia && dia.inv!=null && (!dia.unidad || normUnit(dia.unidad)===itemUnit(item))){
     return { inv:Number(dia.inv), fuente:'dia', uploadedAt:dia.uploadedAt||'' };
   }
   return { inv:rowInv, fuente:(rowInv==null?null:'archivo'), uploadedAt:'' };
@@ -3862,7 +4186,7 @@ async function loadInvDia(){
   const day=todayStr();
   S._invDiaDay=day;
   try{
-    const j=JSON.parse(await sbFetch(`inventario_dia/${day}.json`));
+    const j=JSON.parse(await sbFetch(invDiaPath(day, hubArea(S.hub))));
     S._invDia=(j && j.skus && typeof j.skus==='object') ? j.skus : null;
   }catch(_){ S._invDia=null; }
   recomputeLights(); updateLightChips();
@@ -3873,7 +4197,7 @@ async function loadPicks(){
   const day=todayStr();
   S._picks=[]; S._picksMaxTs=''; S._picksDay=day;
   try{
-    const rows=await pgSelectAll('picks', `fecha=eq.${day}&ronda=eq.${S.ronda}&order=ts.asc&select=${PICK_SELECT}`); // v2.3/D4b
+    const rows=await pgSelectAll('picks', `fecha=eq.${day}&ronda=eq.${S.ronda}&area=eq.${hubArea(S.hub)}&order=ts.asc&select=${PICK_SELECT}`); // v2.3/D4b
     S._picks=rows;
     S._picksMaxTs=rows.length?rows[rows.length-1].ts:'';
     S._picksReachable=true;
@@ -3895,8 +4219,8 @@ async function pollPicks(){
   if(!S._picksReachable){ await loadPicks(); if(!S._picksReachable){ return; } updateLightChips(); return; }
   try{
     const q = S._picksMaxTs
-      ? `fecha=eq.${todayStr()}&ronda=eq.${S.ronda}&ts=gte.${encodeURIComponent(S._picksMaxTs)}&order=ts.asc&select=${PICK_SELECT}`
-      : `fecha=eq.${todayStr()}&ronda=eq.${S.ronda}&order=ts.asc&select=${PICK_SELECT}`;
+      ? `fecha=eq.${todayStr()}&ronda=eq.${S.ronda}&area=eq.${hubArea(S.hub)}&ts=gte.${encodeURIComponent(S._picksMaxTs)}&order=ts.asc&select=${PICK_SELECT}`
+      : `fecha=eq.${todayStr()}&ronda=eq.${S.ronda}&area=eq.${hubArea(S.hub)}&order=ts.asc&select=${PICK_SELECT}`;
     const rows=await pgSelectAll('picks', q); // v2.3/D4b
     if(rows.length){
       const seen=new Set(S._picks.map(p=>p.id));
@@ -3923,8 +4247,11 @@ function startPicksPoll(){
   S._pollTimer=setInterval(()=>{
     if(document.getElementById('screen-list').classList.contains('active')) pollPicks();
   }, POLL_MS);
+  if(mergesCopies(S.hub)) S._splitTimer=setInterval(()=>{ // Pasillos — other phones' progress
+    if(document.getElementById('screen-list').classList.contains('active')) syncSplitProgress().catch(()=>{});
+  }, SPLIT_SYNC_MS);
 }
-function stopPicksPoll(){ if(S._pollTimer){ clearInterval(S._pollTimer); S._pollTimer=null; } }
+function stopPicksPoll(){ if(S._pollTimer){ clearInterval(S._pollTimer); S._pollTimer=null; } if(S._splitTimer){ clearInterval(S._splitTimer); S._splitTimer=null; } }
 
 // Rebuild S._lights (per item index) and S._contradicted from the picks buffer
 function recomputeLights(){
@@ -3941,7 +4268,7 @@ function recomputeLights(){
     const pt=Date.parse(p.ts)||0;
     if(pt && (!b.firstPickTs || pt<b.firstPickTs)) b.firstPickTs=pt; // §2b — earliest pick of any kind on this SKU today
     if(p.hub!==myHub){ // "consumido por otros hubs" — my own hub's picks are me
-      const u=(p.unidad||'').trim(); // '' bucket = unit not recorded; counts toward any item's unit
+      const u=p.unidad&&String(p.unidad).trim()?normUnit(p.unidad):''; // '' bucket = unit not recorded; counts toward any item's unit
       b.cons[u]=(b.cons[u]||0)+qty;
       if(qty>0){ if(pt>b.lastConsTs) b.lastConsTs=pt; }
     }
@@ -4055,7 +4382,8 @@ function recordPick(idx){
     cantidad:Number(r.picked)||0, senal,
     luz:r.luzAlSkip||'sin_dato',
     seg_busqueda:(typeof r.handleSec==='number')?r.handleSec:null,
-    armador:S.assembler||null, order_date:bareOrderDate(S.orderDate)||null // v2.3/D3 — bare date; ronda carries R1/R2
+    armador:S.assembler||null, order_date:bareOrderDate(S.orderDate)||null, // v2.3/D3 — bare date; ronda carries R1/R2
+    area:hubArea(S.hub), client_ts:serverNow().toISOString() // carnes plan §3.3 — ts = arrival (semáforo polls it); client_ts = confirm time (recovery)
   };
   pgInsert('picks', row).catch(e=>{
     if(isNetErr(e)){ outboxAdd({kind:'pick', body:JSON.stringify(row)}); startOutboxTimer(); }
@@ -4069,7 +4397,7 @@ function recordPartialEvent(hub, orderDate, ronda, action, reason, done, total){
   const row={
     hub, order_date:bareOrderDate(orderDate)||null, ronda:ronda||(/-r2$/.test(orderDate||'')?2:1), action, reason:reason||null, // v2.3/D3
     armador:S.assembler||null, done:(done!=null?done:null), total:(total!=null?total:null),
-    device_id:getDeviceId(), ts:serverNow().toISOString()
+    device_id:getDeviceId(), ts:serverNow().toISOString(), area:hubArea(hub)
   };
   pgInsert('partial_events', row).catch(e=>{
     if(isNetErr(e)){ outboxAdd({kind:'partial_event', body:JSON.stringify(row)}); startOutboxTimer(); }
@@ -4125,10 +4453,10 @@ async function loadInvToday(){
 
   // §2f — today's shared baseline is the authority on the `inv` term; the per-hub files only give demand.
   let diaSkus={};
-  try{ const j=JSON.parse(await sbFetch(`inventario_dia/${today}.json`)); if(j && j.skus) diaSkus=j.skus; }catch(_){}
+  try{ const j=JSON.parse(await sbFetch(invDiaPath(today, _coordArea))); if(j && j.skus) diaSkus=j.skus; }catch(_){}
 
   // 1. Every hub's current order → demand per SKU (aggregated within unit)
-  const perHubOrders=await Promise.all(HUBS.map(async hub=>{
+  const perHubOrders=await Promise.all(coordHubs().map(async hub=>{
     try{
       const lo=latestOrderFile(await sbList(`orders/${HUB_SLUG[hub]}/`)); // v2.3/D2 — what assemblers are working from
       if(!lo) return {hub, rows:[], date:''};
@@ -4148,7 +4476,7 @@ async function loadInvToday(){
       if(s.unit!==unit) return; // mixed units for one SKU → skip the check (never convert)
       // inv term: today's shared baseline first, else the freshest file value (most-recent upload wins)
       const dia=diaSkus[key];
-      if(dia && dia.inv!=null && (!dia.unidad || dia.unidad===unit)){ s.inv=Number(dia.inv); s.invDate=today; }
+      if(dia && dia.inv!=null && (!dia.unidad || normUnit(dia.unidad)===unit)){ s.inv=Number(dia.inv); s.invDate=today; }
       else { const raw=String(item['Inventario hub saliente']||'').trim(), n=raw===''?null:(isNaN(Number(raw))?null:Number(raw));
              if(n!=null && (s.inv==null || date>s.invDate)){ s.inv=n; s.invDate=date; } }
       s.byHub[hub]=(s.byHub[hub]||0)+itemSolicitado(item);
@@ -4168,11 +4496,11 @@ async function loadInvToday(){
   // 2. Today's faltantes from the picks table
   let faltRows=[];
   try{
-    faltRows=await pgSelectAll('picks', `fecha=eq.${todayStr()}&senal=not.is.null&select=hub,sku_key,producto,unidad,cantidad,senal,armador`);
+    faltRows=await pgSelectAll('picks', `fecha=eq.${todayStr()}&senal=not.is.null&area=eq.${_coordArea}&select=hub,sku_key,producto,unidad,cantidad,senal,armador`);
   }catch(_){ faltRows=null; }
   let positives=[];
   try{
-    positives=await pgSelectAll('picks', `fecha=eq.${todayStr()}&cantidad=gt.0&select=sku_key,armador,hub`);
+    positives=await pgSelectAll('picks', `fecha=eq.${todayStr()}&cantidad=gt.0&area=eq.${_coordArea}&select=sku_key,armador,hub`);
   }catch(_){ positives=[]; }
   const positiveByKey={};
   (positives||[]).forEach(p=>{ (positiveByKey[p.sku_key]=positiveByKey[p.sku_key]||new Set()).add(p.armador+'|'+p.hub); });
@@ -4204,7 +4532,7 @@ async function loadInvToday(){
 
   // v2.2/F10 — the last 20 partial_events rows, so "why did this partial disappear" is a query, not guesswork.
   let partialEvents=null;
-  try{ partialEvents=await pgSelect('partial_events','order=ts.desc&limit=20&select=hub,order_date,ronda,action,reason,armador,done,total,ts'); }catch(_){}
+  try{ partialEvents=await pgSelect('partial_events',`area=eq.${_coordArea}&order=ts.desc&limit=20&select=hub,order_date,ronda,action,reason,armador,done,total,ts`); }catch(_){}
   const EVENT_ICON={saved:ic('save','ic-sm'),cleared:ic('trash','ic-sm'),restored:ic('recover','ic-sm')};
   const EVENT_REASON_LABEL={discard_button:'Empezar de cero',report_uploaded:'Reporte subido',outbox_report:'Reporte (cola offline)',coordinator_upload:'Subida de coordinador',rebuild_from_picks:'Reconstruido desde picks'};
   let eventsHtml;
@@ -4230,12 +4558,12 @@ async function downloadFaltantesDelDia(){
   const date=todayStr();
   let falt;
   try{
-    falt=await pgSelectAll('picks', `fecha=eq.${date}&senal=not.is.null&order=ts.asc&select=hub,sku_key,producto,unidad,senal,armador,ts`);
+    falt=await pgSelectAll('picks', `fecha=eq.${date}&senal=not.is.null&area=eq.${_coordArea}&order=ts.asc&select=hub,sku_key,producto,unidad,senal,armador,ts`);
   }catch(e){ toast('Tabla de picks inalcanzable'); return; }
   if(!falt||!falt.length){ toast('Sin faltantes registrados hoy'); return; }
 
   let positives=[];
-  try{ positives=await pgSelectAll('picks', `fecha=eq.${date}&cantidad=gt.0&select=sku_key,armador`); }catch(_){ positives=[]; }
+  try{ positives=await pgSelectAll('picks', `fecha=eq.${date}&cantidad=gt.0&area=eq.${_coordArea}&select=sku_key,armador`); }catch(_){ positives=[]; }
   const posArmadores={};
   (positives||[]).forEach(p=>{ (posArmadores[p.sku_key]=posArmadores[p.sku_key]||new Set()).add(p.armador||''); });
 
@@ -4251,7 +4579,7 @@ async function downloadFaltantesDelDia(){
 
   // Join position / CH inventory / requested qty from each hub's latest order file, keyed by (hub, skuKey)
   const lookup={};
-  await Promise.all(HUBS.map(async hub=>{
+  await Promise.all(coordHubs().map(async hub=>{
     try{
       const lo=latestOrderFile(await sbList(`orders/${HUB_SLUG[hub]}/`)); // v2.3/D2 — R1 file: original positions + solicitado
       if(!lo) return;
@@ -4295,7 +4623,7 @@ async function downloadFaltantesDelDia(){
   const headers=['Fecha','Hub','Producto','Código de barras','Posición armado','Inventario CH','Solicitado','Motivo','Reportes','Armador','Hora'];
   const body=rows.map(r=>[r.fecha,r.hub,r.producto,r.codigo,r.pos,r.invCH,r.solicitado,r.motivo,r.reportes,r.armador,r.hora]);
   const csv=[headers,...body].map(row=>row.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
-  triggerDownload(csv, `faltantes_${date}.csv`);
+  triggerDownload(csv, `faltantes${_coordArea==='carnes'?'_carnes':''}_${date}.csv`);
   toast(`${rows.length} faltante${rows.length!==1?'s':''} de hoy`);
 }
 
@@ -4308,7 +4636,7 @@ async function downloadNoSurtido(hub, orderDate){
     const reserva=(pc.rows||[]).filter(r=>!((parseFloat(r['Inventario hub saliente'])||0)>0));
     if(!reserva.length){ toast('Este pedido no tiene SKUs en reserva'); return; }
     const csv=Papa.unparse({fields:pc.fields&&pc.fields.length?pc.fields:Object.keys(reserva[0]), data:reserva});
-    triggerDownload(csv, `no_surtido_${hub.replace(/\s+/g,'_')}_${orderDate}.csv`);
+    triggerDownload(csv, `no_surtido_${fileHub(hub)}_${orderDate}.csv`);
     toast(`${reserva.length} SKUs no surtidos`);
   }catch(e){
     toast('No hay pedido completo guardado (súbelo de nuevo)');
@@ -4367,7 +4695,7 @@ async function uploadCierre(input){
     const rows=cierreReduce(text);
     if(!rows.length) throw new Error('sin filas válidas (falta la columna "Final [AUTO]"?)');
     const od=todayStr();
-    await sbReplace(`inventario_cierre/${od}.json`,
+    await sbReplace(`${cierrePrefix()}${od}.json`,
       JSON.stringify({uploadedAt:serverNow().toISOString(), count:rows.length, rows}), 'application/json'); // v2.3/D4 — same-day re-upload
     _cierreCache=null;
     st.textContent=`${rows.length} SKUs · ${serverNow().toLocaleString('es-MX',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`;
@@ -4382,9 +4710,9 @@ let _cierreCache=null;
 async function loadCierre(){
   if(_cierreCache) return _cierreCache;
   try{
-    const files=(await sbList('inventario_cierre/')).filter(f=>f.name&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name));
+    const files=(await sbList(cierrePrefix())).filter(f=>f.name&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name));
     if(!files.length) return null;
-    const data=JSON.parse(await sbFetch(`inventario_cierre/${files[0].name}`));
+    const data=JSON.parse(await sbFetch(`${cierrePrefix()}${files[0].name}`));
     _cierreCache={ uploadedAt:data.uploadedAt, fecha:files[0].name.replace('.json',''), rows:data.rows||[], idx:cierreIndex(data.rows||[]) };
     return _cierreCache;
   }catch(e){ return null; }
@@ -4442,7 +4770,7 @@ async function revisarCierre(){
   if(!cierre){ out.innerHTML='<div class="coord-empty">Primero sube el registro de inventario.</div>'; return; }
   const cierreTs=Date.parse(cierre.uploadedAt)||0;
 
-  const perHub=await Promise.all(HUBS.map(async hub=>{
+  const perHub=await Promise.all(coordHubs().map(async hub=>{
     const pc=await loadPedidoCompleto(hub);
     if(!pc||!pc.rows||!pc.rows.length) return {hub, orderDate:null, reservaTotal:0, candidates:[], noMatch:[], hasReport:true, canGenerate:false};
     const [{map:armado, hasReport}, alreadyGen, partials]=await Promise.all([
@@ -4455,7 +4783,7 @@ async function revisarCierre(){
     let reservaTotal=0;
     const candidates=[], noMatch=[];
     for(const row of pc.rows){
-      const unit=(row['Kg/Pz']||'Pz').trim();
+      const unit=itemUnit(row);
       const solicitado=itemSolicitado(row);
       const wasReserva=!((parseFloat(row['Inventario hub saliente'])||0)>0);
       if(wasReserva) reservaTotal++;
@@ -4470,7 +4798,7 @@ async function revisarCierre(){
         noMatch.push({producto:row['Producto']||key, pendiente, origin, pos:row['Posición armado']||''});
         continue; // reported, never assumed to have (or lack) stock
       }
-      if(inv.unidad && unit && inv.unidad.replace(/\s/g,'')!==unit.replace(/\s/g,'')) continue; // unit mismatch → never convert
+      if(inv.unidad && unit && normUnit(inv.unidad.replace(/\s/g,''))!==unit) continue; // unit mismatch → never convert
       // Class A: was reserva (row never shown), Final [AUTO] > 0 now — safe to test on the level.
       // Class B: was an activo still short, and an actual reception landed AFTER the order download.
       let clase=null;
@@ -4609,7 +4937,7 @@ function compareCaptura(orderRows, reportRows, retoolRows){
   const ex=expOrder.filter(k=>R[k]!=null||A[k]!=null);
   const neighbours=k=>{ const out=new Set(); for(const seq of [az,ex]){ const i=seq.indexOf(k); if(i<0) continue; if(i>0) out.add(seq[i-1]); if(i<seq.length-1) out.add(seq[i+1]); } out.delete(k); return [...out]; };
   const nameOf=k=>String(An[k]||(Rr[k]&&pickCol(Rr[k],'Producto'))||(O[k]&&O[k]['Producto'])||k);
-  const unitOf=k=>String((O[k]&&O[k]['Kg/Pz'])||(Rr[k]&&pickCol(Rr[k],'Kg/Pz'))||'Pz').trim();
+  const unitOf=k=>normUnit((O[k]&&O[k]['Kg/Pz'])||(Rr[k]&&pickCol(Rr[k],'Kg/Pz')));
   const keys=[...new Set([...Object.keys(A).filter(k=>A[k]!=null), ...Object.keys(R).filter(k=>R[k]!=null)])];
   const rows=keys.map(k=>{
     const a=A[k]??null, r=R[k]??null, unit=unitOf(k), kg=unit==='Kg', tol=kg?0.01:0;
@@ -4685,7 +5013,7 @@ async function vcInit(){
   }catch(e){ coordLoadFailed('vc-hubs', e); }
 }
 function vcRenderHubs(){
-  document.getElementById('vc-hubs').innerHTML=HUBS.map(hub=>{
+  document.getElementById('vc-hubs').innerHTML=coordHubs().map(hub=>{
     const v=_vcHubs[hub]||{}, slug=HUB_SLUG[hub];
     if(!v.od) return `<div class="hub-card"><div class="hub-card-top"><span class="hub-card-name">${escH(hub)}</span><span class="st-chip st-pend">Sin reportes</span></div></div>`;
     const sv=v.saved;
@@ -4716,7 +5044,7 @@ async function detectCapturaOrder(retoolRows){
   const day=Object.keys(days).sort((a,b)=>days[b]-days[a])[0]||todayStr();
   let best=null;
   for(const d of [day, localDateStr(new Date(Date.parse(day+'T12:00:00Z')-86400000))]){
-    await Promise.all(HUBS.map(async hub=>{
+    await Promise.all(coordHubs().map(async hub=>{
       let rows=null; try{ rows=JSON.parse(await sbFetch(`pedido_completo/${HUB_SLUG[hub]}/${d}.json`)).rows||null; }catch(_){}
       if(!rows) return;
       const sc=sameOrderScore(rows, retoolRows);
@@ -4788,7 +5116,7 @@ async function vcSave(quiet){
 }
 const VC_CLS={ diferente:{icon:dot('danger'),txt:'Capturado diferente'}, no_capturado:{icon:dot('danger'),txt:'Armado, no capturado'},
   sin_armar:{icon:dot('danger'),txt:'Capturado sin armar'}, ok:{icon:dot(),txt:'Correcto'} };
-function vcFmt(n, unit){ return n==null?'—':(unit==='Kg'?Number(n).toFixed(2):String(Math.round(n))); }
+function vcFmt(n, unit){ return n==null?'—':(normUnit(unit)==='Kg'?Number(n).toFixed(2):String(Math.round(n))); }
 function vcSetView(v){ _vcView=v; vcRender(); }
 function vcRender(){
   const out=document.getElementById('vc-result'); const b=_vc&&_vc.result; if(!b){ out.innerHTML=''; return; }
@@ -4832,7 +5160,7 @@ function vcDownloadCSV(){
   const head=['Hub','Pedido','Producto','Unidad','Solicitado','Armado','Capturado','Resultado','Detalle','Posible error de armado'];
   const body=b.rows.map(x=>[b.hub,pedido,x.producto,x.unit,vcFmt(x.s,x.unit),vcFmt(x.a,x.unit),x.r==null?'':vcFmt(x.r,x.unit),(VC_CLS[x.cls]||VC_CLS.ok).txt,x.tag||'',x.asm?'Sí':'']);
   const csv=[head,...body].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
-  triggerDownload(csv, `verificacion_${b.hub.replace(/\s+/g,'_')}_${bareOrderDate(b.orderDate)}.csv`);
+  triggerDownload(csv, `verificacion_${fileHub(b.hub)}_${bareOrderDate(b.orderDate)}.csv`);
 }
 
 /* ── v2.3/C5 — CERRAR COMO TERMINADO ──
@@ -5055,7 +5383,7 @@ let _regState=null;
 // Quantities as the exact string to type: integer for Pz, 2 decimals for Kg
 function regQtyStr(n, unit){
   const v=Number(n)||0;
-  return unit==='Kg' ? v.toFixed(2) : String(Math.round(v));
+  return normUnit(unit)==='Kg' ? v.toFixed(2) : String(Math.round(v));
 }
 function regTicksKey(path){ return 'calii_registro_ticks_'+path; }
 
@@ -5074,7 +5402,7 @@ async function openRegistro(path, hub, dateStr){
   // Pendiente rows were never touched — nothing to type. Keep count, exclude from the list.
   const sinArmar=all.filter(r=>(r['Estado']||'')==='Pendiente').length;
   const rows=all.filter(r=>(r['Estado']||'')!=='Pendiente').map((r,i)=>{
-    const unit=r['Unidad']||'Pz';
+    const unit=normUnit(r['Unidad']);
     const armado=parseFloat(r['Armado'])||0;
     const solicitado=parseFloat(r['Solicitado'])||0;
     // r2 report already carries the cumulative "Salida (kg/pz)"; r1 → Salida = Armado
@@ -5138,7 +5466,7 @@ function downloadRegistroCSV(){
     '# REVISAR', ...revisar.map(line),
     '# COMPLETOS', ...completos.map(line)
   ].join('\r\n');
-  triggerDownload(out, `registro_${hub.replace(/\s+/g,'_')}_${dateStr}.csv`);
+  triggerDownload(out, `registro_${fileHub(hub)}_${dateStr}.csv`);
 }
 
 /* ── HISTORY (localStorage backup — silent, not shown in UI) ── */
@@ -5237,7 +5565,7 @@ function newOrder(){
 }
 
 /* ── NAV ── */
-function showScreen(name){ clearToast(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+name).classList.add('active'); if(name!=='list') window.scrollTo(0,0); }
+function showScreen(name){ clearToast(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+name).classList.add('active'); if(name!=='list') window.scrollTo(0,0); if(name==='setup') renderAreaSeg(); }
 
 /* ── MODAL ── */
 // v2.2/F9c — optional 6th arg {label, onExtra} adds a third, non-destructive button (e.g. "Subir sin
@@ -5347,7 +5675,7 @@ function projectOrderRow(item){
 function isQuotaErr(e){ return !!e && (e.name==='QuotaExceededError'||e.code===22||e.code===1014); }
 function trySetLocalStorage(key, value){
   try{ localStorage.setItem(key,value); return true; }catch(e){ if(!isQuotaErr(e)) return false; }
-  for(const h of HUBS){ if(h!==S.hub){ try{ localStorage.removeItem('calii_order_cache_'+HUB_SLUG[h]); }catch(_){} } }
+  for(const h of ALL_HUBS){ if(h!==S.hub){ try{ localStorage.removeItem('calii_order_cache_'+HUB_SLUG[h]); }catch(_){} } }
   try{ localStorage.setItem(key,value); return true; }catch(_){}
   try{ localStorage.removeItem(HISTORY_KEY); }catch(_){}
   try{ localStorage.setItem(key,value); return true; }catch(_){}
@@ -5359,7 +5687,7 @@ function setLocalBackupChip(failed){
   if(chip) chip.style.display=failed?'block':'none';
 }
 
-function savePartialProgress(){
+function savePartialProgress(reason){ // reason: 'merged' when the save only carries other phones' work (Pasillos)
   if(!S.hub||!S.items.length||!S.orderDate) return;
   if(!S.results.some(r=>r&&r.status!==ITEM_STATUS.PENDING)) return; // nothing resolved yet — no partial worth keeping
   const seq=++_partialSaveSeq;
@@ -5373,7 +5701,7 @@ function savePartialProgress(){
   setLocalBackupChip(!trySetLocalStorage(partialKey(S.hub,S.orderDate),JSON.stringify(payload))); // v2.2/F7
   savePartialToSupabase(payload,seq).then(()=>partialSynced(payload), ()=>queuePartialSync(payload)); // v2.3/D5
   const done=S.results.filter(r=>r&&r.status!==ITEM_STATUS.PENDING).length;
-  recordPartialEvent(S.hub, S.orderDate, S.ronda, 'saved', null, done, S.items.length); // v2.2/F10
+  recordPartialEvent(S.hub, S.orderDate, S.ronda, 'saved', reason||null, done, S.items.length); // v2.2/F10
 }
 
 // v2.2/F1 — write-before-delete. POST a new versioned file; only after that succeeds do we prune
@@ -5389,7 +5717,7 @@ async function savePartialToSupabase(payload, seq){
 /* v2.3/D5 — a save that didn't reach the server is retried until it does (5 s, 15 s, then every 60 s — also on
    reconnect, from the home pill, and after a reload: the slot lives in localStorage). Only the NEWEST unsent payload
    is kept; any newer save that lands supersedes it. After 2 minutes behind, the list shows "☁ Sin sincronizar". */
-const SYNC_KEY='calii_partial_pending_sync', SYNC_CHIP_MS=120000, SYNC_MAX_AGE_MS=3*86400000;
+const SYNC_CALM_MS=2*3600000, SYNC_KEY='calii_partial_pending_sync', SYNC_CHIP_MS=120000, SYNC_MAX_AGE_MS=3*86400000;
 let _syncSlot=null, _syncSince=0, _syncTimer=null, _syncAttempt=0;
 function partialSynced(payload){
   if(!_syncSlot) return;
@@ -5421,7 +5749,11 @@ function updateSyncChip(){
   const el=document.getElementById('sync-chip'); if(!el) return;
   const show=!!_syncSlot && Date.now()-_syncSince>=SYNC_CHIP_MS;
   el.style.display=show?'block':'none';
-  if(show) el.textContent=`Sin sincronizar desde ${localHM(new Date(_syncSince))} — tu avance está en este teléfono`;
+  // Carnes plan §3.2 — in the cold room no signal is normal: a calm chip for SYNC_CALM_MS, then the usual alarm
+  const calm=show && hubArea(_syncSlot.payload.hub)==='carnes' && Date.now()-_syncSince<SYNC_CALM_MS;
+  el.className='local-backup-chip '+(calm?'is-calm':'is-ink');
+  if(calm){ const r=_syncSlot.payload.results||[]; el.textContent=`Sin señal desde ${localHM(new Date(_syncSince))} · ${r.filter(x=>x&&x.status!=='pending').length} de ${r.length} guardados en este teléfono`; }
+  else if(show) el.textContent=`Sin sincronizar desde ${localHM(new Date(_syncSince))} — tu avance está en este teléfono`;
 }
 function loadPendingSync(){
   try{
@@ -5440,7 +5772,7 @@ async function sweepLocalPartials(){
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i), m=k&&k.match(/^calii_partial_(.+)__(\d{4}-\d{2}-\d{2}(?:-r2)?)$/);
     if(!m || bareOrderDate(m[2])>=cut) continue;
-    const hub=HUBS.find(h=>slugify(h)===m[1]); if(!hub) continue;
+    const hub=ALL_HUBS.find(h=>slugify(h)===m[1]); if(!hub) continue;
     (byHub[hub]=byHub[hub]||[]).push({k, od:m[2]});
   }
   for(const hub of Object.keys(byHub)){
@@ -5503,6 +5835,13 @@ async function fetchRemotePartial(hub, orderDate, knownFiles){
 // newer by savedAt, and reports whether it couldn't be determined at all (status:'error') versus
 // a confirmed absence (status:'none'), so the caller can tell "no partial" from "couldn't check".
 async function loadPartialProgress(hub, orderDate){
+  const r=await loadNewestPartial(hub, orderDate);
+  if(r.status==='found' && mergesCopies(hub)){ // Pasillos — the card counts every phone's work, not just the newest copy
+    try{ r.partial=await mergeCopiesIntoPartial(hub, orderDate, r.partial); }catch(_){}
+  }
+  return r;
+}
+async function loadNewestPartial(hub, orderDate){
   let local=null;
   try{
     const raw=localStorage.getItem(partialKey(hub, orderDate));
@@ -5524,6 +5863,7 @@ async function loadPartialProgress(hub, orderDate){
   try{
     const r=await fetchRemotePartial(hub, orderDate);
     if(r.found) remote=r.partial;
+    if(hubArea(hub)==='carnes') markPrepared(hub, orderDate); // the server answered: this phone has the full picture now
   }catch(e){ remoteErr=e; }
 
   if(local && remote){
@@ -5537,7 +5877,38 @@ async function loadPartialProgress(hub, orderDate){
     try{ localStorage.setItem(partialKey(hub,orderDate), JSON.stringify(remote)); }catch(_){}
     return {status:'found', partial:remote, fromOtherDevice: !!remote.deviceId && remote.deviceId!==getDeviceId()};
   }
+  // Carnes plan §3.2 — no signal, no copy on this phone, but the server said "nothing saved" for this order a few hours ago
+  // (when the hub was opened at the door): trust that instead of blocking Iniciar armado in the cold room.
+  if(remoteErr && isNetErr(remoteErr)){ const pr=preparedFor(hub, orderDate); if(pr) return {status:'none', offlinePreparedAt:pr.at}; }
   return {status: remoteErr?'error':'none'};
+}
+// Carnes plan §3.2 — "prepared" = this phone checked the server for this order's progress. Good for PREP_MAX_MS.
+const PREP_MAX_MS=12*3600000;
+function prepKey(hub){ return 'calii_prepared_'+HUB_SLUG[hub]; }
+function markPrepared(hub, orderDate){ try{ localStorage.setItem(prepKey(hub), JSON.stringify({orderDate, at:serverNow().toISOString()})); }catch(_){} }
+function preparedFor(hub, orderDate){
+  try{ const p=JSON.parse(localStorage.getItem(prepKey(hub))||'null');
+    return (p && p.orderDate===orderDate && serverNow().getTime()-Date.parse(p.at)<PREP_MAX_MS) ? p : null; }catch(_){ return null; }
+}
+// The setup line under the order status (carnes only): ready / offline-but-prepared / offline-and-not-prepared.
+let _photoPrep=null; // {hub, ok, total}
+function preloadOrderPhotos(hub, items){ // HTTP cache, not Cache Storage: the photo host sends no CORS, see handoff §9.11
+  const urls=[...new Set(items.map(getImgUrl).filter(Boolean))];
+  const st=_photoPrep={hub, ok:0, total:urls.length};
+  urls.forEach(u=>{ const im=new Image(); im.onload=()=>{ if(_photoPrep===st){ st.ok++; renderOfflineReady(); } }; im.src=u; });
+  renderOfflineReady();
+}
+function renderOfflineReady(){
+  const el=document.getElementById('offline-ready'); if(!el) return;
+  const hub=S.hub, show=S._orderLoaded && hubArea(hub)==='carnes';
+  if(!show){ el.style.display='none'; return; }
+  const pr=preparedFor(hub, S.orderDate), ph=_photoPrep&&_photoPrep.hub===hub?_photoPrep:null;
+  const fotos=ph&&ph.total?` · fotos ${ph.ok} de ${ph.total}`:'';
+  let html='';
+  if(S._partialCheck==='error') html=`${dot('ink')}<span>Sin señal y este teléfono no se preparó para este pedido. Abre tu hub con señal antes de entrar.</span>`;
+  else if(S._offlinePrep) html=`${dot()}<span>Sin señal · preparado a las ${escH(localHM(new Date(S._offlinePrep)))}</span>`;
+  else if(pr) html=`${dot()}<span>Listo para armar sin señal${fotos}</span>`;
+  el.innerHTML=html; el.style.display=html?'flex':'none';
 }
 
 /* ── v2.3/C1 — RESPALDOS: nothing that was saved is thrown away for 30 days ──
@@ -5671,9 +6042,11 @@ async function rebuildPartialFromPicks(hub, orderDate, ronda){
   // 2. Every pick for this (hub, order_date, ronda) — order_date, never fecha: recordPick stamps fecha
   // with the calendar day, so a multi-day assembly's picks are spread across several fecha values and
   // only order_date groups them correctly.
-  const q=`hub=eq.${encodeURIComponent(hub)}&order_date=eq.${encodeURIComponent(bareOrderDate(od))}&ronda=eq.${ronda}&order=ts.asc&select=sku_key,cantidad,senal,armador,ts,seg_busqueda`;
+  const q=`hub=eq.${encodeURIComponent(hub)}&order_date=eq.${encodeURIComponent(bareOrderDate(od))}&ronda=eq.${ronda}&order=ts.asc&select=sku_key,cantidad,senal,armador,ts,client_ts,seg_busqueda`;
   const picks=await pgSelectAll('picks', q); // v2.3/D4b
   if(!picks.length) return null;
+  // carnes plan §3.3 — a pick queued offline lands late: order by confirm time when the phone sent it (stable sort keeps arrival order otherwise)
+  picks.forEach(p=>{ if(p.client_ts) p.ts=p.client_ts; }); picks.sort((a,b)=>(Date.parse(a.ts)||0)-(Date.parse(b.ts)||0));
 
   // 3. Dedupe by sku_key keeping the LAST row by ts (picks arrive ts.asc, so a later write naturally
   // overwrites an earlier one in the map — a re-confirmed item legitimately overwrites an earlier faltante).
@@ -5691,7 +6064,7 @@ async function rebuildPartialFromPicks(hub, orderDate, ronda){
     }
     const unit=itemUnit(item);
     const reqQ=unit==='Kg'?(parseFloat(item['Solicitud (kg/pz)'])||0):Math.ceil(parseFloat(item['Solicitud (kg/pz)'])||0);
-    const tol=unit==='Kg'?0.05:0.5;
+    const tol=qtyTol(unit,reqQ);
     const picked=Number(p.cantidad)||0;
     let status;
     if(p.senal==='fecha_corta')          status=ITEM_STATUS.SHORTDATE;
@@ -5798,9 +6171,12 @@ async function checkForPartialSave(){
   if(!notice||!hub||!S._orderLoaded||!orderDate) return;
   notice.style.display='none'; notice.innerHTML='';
   S._partialCheck='pending'; updateStartBtn(); // v2.2/F3 — Iniciar Armado stays disabled while this is in flight
-  const {status, partial, fromOtherDevice}=await loadPartialProgress(hub, orderDate);
+  const {status, partial, fromOtherDevice, offlinePreparedAt}=await loadPartialProgress(hub, orderDate);
   // Guard: user may have switched hub or a different order was loaded while we were awaiting
   if(S.hub!==hub||S.orderDate!==orderDate) return;
+  S._offlinePrep=offlinePreparedAt||null; // carnes plan §3.2
+  if(hubArea(hub)==='carnes' && status!=='error' && !offlinePreparedAt && preparedFor(hub, orderDate)) preloadOrderPhotos(hub, S.items);
+  setTimeout(renderOfflineReady, 0);
   if(status==='error'){ S._partialCheck='error'; updateStartBtn(); return; } // v2.2/F3 — ambiguous, never treat as "no partial"
   if(status!=='found'||!partial){
     S._partialCheck='none'; _partialCheckRetried=false; updateStartBtn();
@@ -5880,6 +6256,7 @@ async function resumePartialSave(){
   }
   // §4 — same stale-list gate as Iniciar Armado
   if(S._orderStale && !_staleAck){ showStaleWarning(); return; }
+  if(aisleBlocked()){ toast('Elige al menos un pasillo'); return; }
   // v2.3 — the card was loaded when the hub was tapped and may have sat on screen for hours. Contry 21/10: Ángel
   // continued a 2-hour-old 82/191 copy over Daniel's 113/191. Look at the server again right before resuming.
   const shown=_pendingPartial, hub=shown.hub, od=shown.orderDate;
@@ -5899,6 +6276,12 @@ async function resumePartialSave(){
   if(btn){ btn.disabled=false; btn.textContent=btnTxt; }
   if(_pendingPartial!==shown || S.hub!==hub) return; // the screen moved on while we were checking
   if(finished){ await checkForPartialSave(); return; } // redraws as "✅ Este pedido ya se terminó" and archives the copy
+  if(mergesCopies(hub) && !unconfirmed){ // Pasillos — continue from everyone's work, not one phone's copy
+    _resumeChecking=true;
+    try{ _pendingPartial=await mergeCopiesIntoPartial(hub, od, fresh||_pendingPartial); fresh=null; }catch(_){}
+    _resumeChecking=false;
+    if(S.hub!==hub) return;
+  }
   if(fresh){
     _pendingPartial=fresh;
     try{ localStorage.setItem(partialKey(hub,od), JSON.stringify(fresh)); }catch(_){}
@@ -5917,6 +6300,7 @@ async function resumePartialSave(){
   S.segments=Array.isArray(_pendingPartial.segments)?_pendingPartial.segments.map(s=>({...s})):[];
   closeOpenSegment();
   S.segments.push(newSegment());
+  applyAisleDraft();
   S._orderLoaded=true; _pendingPartial=null; _pendingPartialOtherDevice=false;
   S._picks=[]; S._picksMaxTs=''; S._picksDay=''; S._lights={}; S._contradicted={}; S._picksReachable=true; _revisarRepartitionPending=false; _listFilter='all';
   document.getElementById('partial-save-notice').style.display='none';

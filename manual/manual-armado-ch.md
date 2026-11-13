@@ -79,7 +79,11 @@ reintentar. Ver [sección 9](#9-cuando-no-hay-internet).
 
 ### Paso 1 — Elegir hub y nombre
 
-Toca **Armar pedido**. Verás la lista de hubs. Toca el tuyo.
+Toca **Armar pedido**. Arriba elige el **área**: **Abarrotes** o **Carnes** (carnes es todo lo de los cuartos fríos:
+carne, pollo, pescado, lácteos, jugos, congelados). El teléfono la recuerda para la próxima vez. Si cambias de área,
+el hub se deselecciona: es otro pedido.
+
+Verás la lista de hubs. Toca el tuyo.
 
 La app busca sola el pedido más reciente de ese hub y te dice:
 
@@ -93,7 +97,39 @@ franja ámbar, la ventana vuelve a salir.
 Después elige **tu nombre** de la lista. Es obligatorio: es lo que hace que el reporte diga quién armó cada
 producto. Si tu nombre no aparece, pídele al coordinador que te agregue.
 
+**Solo Zapopan y Condesa — ¿Qué vas a armar?** Estos pedidos son grandes y los pueden armar varias personas **al
+mismo tiempo**, cada una en su teléfono. Elige:
+
+- **Todo el pedido** — ves todos los productos, como en los demás hubs.
+- **Por pasillos** — toca las letras de los pasillos que vas a armar (la letra de la posición: `C-1-2` es el
+  pasillo **C**). Solo verás esos productos. El número en cada letra es lo que falta en ese pasillo; una palomita
+  quiere decir que ya está completo. Pónganse de acuerdo para que cada quien tome pasillos distintos.
+
+El teléfono recuerda tus pasillos para ese pedido. Puedes cambiarlos después desde la lista.
+
 Toca **Iniciar armado**.
+
+### Carnes: armar dentro del cuarto frío
+
+Dentro del cuarto frío casi no hay señal. La app está lista para armar todo el pedido sin internet, con una condición:
+
+**Abre tu hub con señal antes de entrar** (en la puerta, por ejemplo). Elige **Carnes**, tu hub y tu nombre. Abajo del
+pedido sale:
+
+> `✓ Listo para armar sin señal · fotos 139 de 139`
+
+Con eso el teléfono ya tiene el pedido, las fotos y la lista de nombres. Adentro, aunque no haya señal, puedes
+iniciar o continuar y verás *Sin señal · preparado a las 7:40*. Esa preparación dura 12 horas.
+
+- Si no lo abriste con señal, adentro sale *Sin señal y este teléfono no se preparó para este pedido* y no te deja
+  iniciar. Sal a donde haya señal, abre tu hub, y vuelve a entrar.
+- Mientras no haya señal, arriba de la lista sale una franja gris: *Sin señal desde 7:42 · 12 de 140 guardados en este
+  teléfono*. Es normal. Sigue armando; todo se manda solo cuando vuelvas a tener señal.
+- Puedes **terminar** sin señal: sale `📶 Sin conexión — el reporte se enviará solo`. Toca *Listo →*. El reporte se
+  manda solo al salir del cuarto frío. **No lo vuelvas a armar.**
+- **Dos personas en el mismo pedido de carnes:** cada quien en su teléfono. Al recuperar señal, los teléfonos juntan
+  solos lo que armó cada quien, producto por producto. Si los dos armaron el mismo producto, queda el que se armó
+  al último. Sale **un solo reporte**, con el nombre de cada quien en sus productos.
 
 ### Si aparece el aviso "Pedido en progreso"
 
@@ -124,6 +160,8 @@ Arriba verás:
 - El contador `23 / 122` — cuántos llevas de cuántos.
 - La barra de progreso verde.
 - `❓` la leyenda de iconos · `💾` guardar y salir · **Finalizar pedido**.
+- **Zapopan y Condesa:** junto al nombre del hub, un botón con tus pasillos (`Pasillos A, B` o `Todo el pedido`). Tócalo para agregar o
+  quitar pasillos, por ejemplo si un pasillo se quedó sin nadie. El contador cuenta solo tus pasillos.
 
 En cada renglón: la foto, el nombre completo, la posición, la cantidad pedida, y las etiquetas que apliquen
 (fecha mínima, semáforo de inventario).
@@ -173,6 +211,11 @@ El campo empieza vacío a propósito. Es la única forma de estar seguros de que
 
 Toca **Confirmar**. La app abre sola el siguiente producto pendiente.
 
+**Siguiente** (arriba, junto a **Finalizar pedido**; aparece solo con un producto abierto): pasa al siguiente producto pendiente **sin
+confirmar el que tienes abierto**. Ese se queda pendiente y lo puedes retomar después; no cuenta como faltante.
+Úsalo si no encuentras el producto a la primera y quieres seguir y volver al final. Si es el último pendiente, el
+botón no aparece.
+
 ### Los cuatro resultados de cantidad
 
 | Estado | Cuándo | Icono |
@@ -181,6 +224,10 @@ Toca **Confirmar**. La app abre sola el siguiente producto pendiente.
 | **Sobrante** | Armaste de más | ⬆️ |
 | **Parcial** | Armaste algo, pero menos de lo pedido | ⬇️ |
 | **Faltante** | No armaste nada | ❌ |
+
+**Productos por kilo (Kg):** la carne viene en paquetes de peso fijo, así que casi nunca se llega al peso exacto.
+Cuenta como **Completo** si quedaste a **10 % o menos** del pedido (nunca menos de 0.10 kg de margen). Ejemplo: pedido
+de 10.29 kg → de 9.26 a 11.32 kg es Completo. Escribe el peso real de lo que armaste, con decimales.
 
 El icono `⚠` junto al estado quiere decir que hay algo que revisar con el código de barras de esa fila (código
 ilegible o distinto al del sistema). El estado siempre habla de la cantidad; el código se registra aparte.
@@ -233,6 +280,11 @@ Después de tocar *Terminar armado* verás uno de tres mensajes:
 | ✅ Reporte guardado correctamente | Listo. Toca *Listo →* |
 | 📶 Sin conexión — el reporte se enviará solo | Toca *Listo →*. Se envía solo al reconectar. **No lo vuelvas a armar.** |
 | ❌ Error al guardar | Toca *Reintentar*. Si sigue fallando, *Salir (reporte pendiente)* y avisa al coordinador |
+
+**Zapopan y Condesa por pasillos:** el pedido tiene **un solo reporte**, y lo manda quien termine al último. Los
+teléfonos juntan solos lo que armó cada quien (cada 20 segundos y al tocar *Finalizar pedido*). Si tocas
+*Finalizar pedido* y todavía faltan productos de otros pasillos, la app te dice cuáles: toca **Guardar y salir**
+para dejar que tu compañero termine. Si nadie más los va a armar, agrégalos con el botón de pasillos.
 
 ---
 
@@ -306,6 +358,16 @@ Toca **Coordinador** e ingresa el PIN de 4 dígitos. Se pide una vez por sesión
 
 Arriba hay un menú con las secciones. Toca una para abrirla; en el teléfono el menú se desliza hacia los lados.
 La app recuerda la última sección que usaste.
+
+Abajo del menú está el selector **Abarrotes · Carnes**. Todas las secciones muestran **un área a la vez**: pedidos,
+reportes, verificación, faltantes, métricas y cierre. Para subir o revisar carnes, cámbialo a **Carnes**; las tarjetas
+dicen `MH Contry · Carnes` y el botón dice **Subir CSV carnes**. La app recuerda el área que usaste.
+
+**Si subes el archivo en el área equivocada**, la app lo nota por la columna *Temp* (abarrotes es *Ambiente*; frescos
+`1` y congelados `-18`) y te avisa: *Este archivo parece de carnes*. No se guarda nada hasta que decidas: *Cancelar* y
+súbelo en la otra área, o *Subir de todos modos*.
+
+Los errores de recepción (en Métricas) solo existen para abarrotes.
 
 | Menú | Qué hay |
 |---|---|
@@ -640,6 +702,10 @@ armado a medias recuperable. Nunca las dos cosas en cero.
 
 **Lo único que sí necesitas:** internet para *abrir* la app la primera vez del día y para *cargar* el pedido.
 
+**Carnes (cuarto frío):** abre tu hub con señal antes de entrar y ya puedes armar y terminar todo adentro. Ver *Carnes:
+armar dentro del cuarto frío* en la sección 3. En carnes, la franja de *sin señal* es gris durante 2 horas; después se
+vuelve la franja negra de *☁ Sin sincronizar*.
+
 ---
 
 ## 10. Problemas comunes
@@ -657,6 +723,10 @@ armado a medias recuperable. Nunca las dos cosas en cero.
 | `❌ Error al guardar` | Error del servidor, no de red | *Reintentar*. Si sigue, *Salir (reporte pendiente)* y avisa |
 | El coordinador no ve un reporte | Sigue en la cola del teléfono | Abre la app en ese teléfono con señal |
 | PIN incorrecto | — | Lo cambia el coordinador en Supabase |
+| Carnes: *Sin señal y este teléfono no se preparó* | No abriste el hub con señal antes de entrar, o pasaron más de 12 h | Sal a donde haya señal, abre tu hub, vuelve a entrar |
+| Carnes: un producto sin foto dentro del cuarto frío | La foto no se alcanzó a guardar antes de entrar | Arma normal; revisa nombre y posición |
+| No veo el pedido de carnes | El teléfono está en *Abarrotes* (o el coordinador está en la otra área) | Cambia el área arriba |
+| *Este archivo parece de carnes / abarrotes* al subir | El archivo es de la otra área | *Cancelar* y súbelo con el área correcta |
 
 ---
 
