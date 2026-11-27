@@ -262,6 +262,15 @@ Per-item `assembler` = whoever resolved that row, so multi-person orders attribu
 
 Screens are `<div id="screen-X" class="screen">`; `showScreen(name)` swaps them.
 
+**Back gesture (swipe / browser back, 2026-11-27).** URLs never change. `backArm()` keeps one extra history entry
+(`{appBack:1}`) on top; the `popstate` listener runs `appBack()` and re-arms, so `history.length` never grows. One step
+back, reusing each screen's own handlers: general modal open → nothing (answer it with its buttons), except the
+Pasillos picker → its Cancelar · PIN modal → `closePinModal()` · list: faltante branch → `cancelFaltanteReasons()`,
+open detail → `collapseDetail()`, else `cancelOrBack()` (asks "Guardar y salir" if work exists) · summary: open search →
+close it, else the visible `btn-seguir` / `btn-sum-back`; while finalizing/finished (neither shown) → nothing · coordinator,
+setup → home · registro → coordinator · respaldos → `closeRespaldos()` · manual → `_manualReturn`. Home → returns false and
+the browser leaves. Errors are logged and count as handled (never leave by accident).
+
 ### 7.0 Visual design (Calii theme, 2026-11-06)
 White + Calii teal, Plus Jakarta Sans. The `<style>` starts with `calii-theme.css` v1 pasted whole; the app layer below it
 keeps the class names the JS uses and only reads `--c-*` tokens. Reference implementation: Calii Sorting Hub.

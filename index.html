@@ -5567,6 +5567,39 @@ function newOrder(){
 /* ── NAV ── */
 function showScreen(name){ clearToast(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+name).classList.add('active'); if(name!=='list') window.scrollTo(0,0); if(name==='setup') renderAreaSeg(); }
 
+/* ── BACK GESTURE — swipe / browser back = one step back inside the app. One extra history entry stays on top;
+   popstate handles the step and re-arms it, so history never grows. URLs never change, nothing is saved. ── */
+function backArm(){ if(!(history.state&&history.state.appBack)) history.pushState({appBack:1}, ''); }
+const _isOpen=id=>{ const el=document.getElementById(id); return !!(el&&el.classList.contains('open')); };
+const _isShown=id=>{ const el=document.getElementById(id); return !!(el&&el.style.display!=='none'&&!el.disabled); };
+function appBack(){ // true = handled in the app; false = let the browser leave (home screen only)
+  if(_isOpen('modal-bg')){ if(_aislePick&&document.getElementById('m-title').textContent==='Pasillos que armas') document.getElementById('m-cancel').click(); return true; } // confirms are answered with their buttons; the aisle picker is a sheet → Cancelar
+  if(_isOpen('pin-modal-bg')){ closePinModal(); return true; }
+  const cur=(document.querySelector('.screen.active')||{}).id||'screen-home';
+  switch(cur){
+    case 'screen-home': return false;
+    case 'screen-list':
+      if(_expandedIdx>=0){ if(document.querySelector('.faltante-branch')) cancelFaltanteReasons(); else collapseDetail(); return true; }
+      cancelOrBack(); return true; // its own ← (asks before saving and leaving if work is in progress)
+    case 'screen-summary':
+      if(document.getElementById('sum-search-input').classList.contains('open')){ toggleSumSearch(); return true; }
+      if(_isShown('btn-seguir')) backToListFromSummary(); else if(_isShown('btn-sum-back')) closeFinishedSummary();
+      return true; // finalizing/finished: no ← on screen, so back does nothing
+    case 'screen-coordinator': showScreen('home'); return true;
+    case 'screen-registro': showScreen('coordinator'); loadCoordinatorScreen(); return true;
+    case 'screen-respaldos': closeRespaldos(); return true;
+    case 'screen-setup': showScreen('home'); return true;
+    case 'screen-manual': showScreen(_manualReturn||'home'); return true;
+  }
+  return true;
+}
+window.addEventListener('popstate', ()=>{
+  let handled=true;
+  try{ handled=appBack(); }catch(e){ console.error('appBack', e); }
+  if(handled) backArm(); else history.back();
+});
+backArm();
+
 /* ── MODAL ── */
 // v2.2/F9c — optional 6th arg {label, onExtra} adds a third, non-destructive button (e.g. "Subir sin
 // borrar el progreso"). Omitted by every other call site, so existing 5-arg calls are unaffected.
